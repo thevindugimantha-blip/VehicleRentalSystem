@@ -1,0 +1,65 @@
+package com.goride.backend.controller;
+
+import com.goride.backend.dto.VehicleRequest;
+import com.goride.backend.model.Vehicle;
+import com.goride.backend.model.VehicleCategory;
+import com.goride.backend.repository.VehicleCategoryRepository;
+import com.goride.backend.repository.VehicleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/vehicles")
+public class VehicleController {
+
+    @Autowired
+    private VehicleRepository vehicleRepository;
+
+    @Autowired
+    private VehicleCategoryRepository categoryRepository;
+
+    @GetMapping
+    public List<Vehicle> getAll() {
+        return vehicleRepository.findAll();
+    }
+
+    @PostMapping
+    public ResponseEntity<Vehicle> create(@RequestBody VehicleRequest req) {
+        Vehicle vehicle = new Vehicle();
+        applyRequest(vehicle, req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(vehicleRepository.save(vehicle));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Vehicle> update(@PathVariable Long id, @RequestBody VehicleRequest req) {
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Vehicle not found"));
+        applyRequest(vehicle, req);
+        return ResponseEntity.ok(vehicleRepository.save(vehicle));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        vehicleRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private void applyRequest(Vehicle vehicle, VehicleRequest req) {
+        vehicle.setName(req.getName());
+        vehicle.setBrand(req.getBrand());
+        vehicle.setPrice(req.getPrice());
+        vehicle.setImageUrl(req.getImageUrl());
+        if (req.getAvailability() != null) {
+            vehicle.setAvailability(Vehicle.Availability.valueOf(req.getAvailability()));
+        }
+        if (req.getCategoryId() != null) {
+            VehicleCategory category = categoryRepository.findById(req.getCategoryId())
+                    .orElseThrow(() -> new RuntimeException("Category not found"));
+            vehicle.setCategory(category);
+        }
+    }
+}
