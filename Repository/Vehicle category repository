@@ -1,0 +1,14 @@
+package com.goride.backend.repository;
+
+import com.goride.backend.model.VehicleCategory;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface VehicleCategoryRepository extends JpaRepository<VehicleCategory, Long> {
+}
+package com.goride.backend.repository;
+
+import com.goride.backend.model.VehicleCategory;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface VehicleCategoryRepository extends JpaRepository<VehicleCategory, Long> {
+}

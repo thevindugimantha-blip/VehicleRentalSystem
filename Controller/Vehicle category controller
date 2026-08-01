@@ -1,0 +1,62 @@
+package com.goride.backend.controller;
+
+import com.goride.backend.dto.CategoryRequest;
+import com.goride.backend.model.VehicleCategory;
+import com.goride.backend.repository.VehicleCategoryRepository;
+import com.goride.backend.repository.VehicleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/categories")
+public class VehicleCategoryController {
+
+    @Autowired
+    private VehicleCategoryRepository categoryRepository;
+
+    @Autowired
+    private VehicleRepository vehicleRepository;
+    @GetMapping
+    public List<Map<String, Object>> getAll() {
+        return categoryRepository.findAll().stream().map(c -> {
+            long count = vehicleRepository.findAll().stream()
+                    .filter(v -> v.getCategory() != null && v.getCategory().getId().equals(c.getId()))
+                    .count();
+            return Map.<String, Object>of(
+                    "id", c.getId(),
+                    "name", c.getName(),
+                    "description", c.getDescription() == null ? "" : c.getDescription(),
+                    "vehicleCount", count
+            );
+        }).collect(Collectors.toList());
+    }
+
+    @PostMapping
+    public ResponseEntity<VehicleCategory> create(@RequestBody CategoryRequest req) {
+        VehicleCategory category = new VehicleCategory();
+        category.setName(req.getName());
+        category.setDescription(req.getDescription());
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoryRepository.save(category));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<VehicleCategory> update(@PathVariable Long id, @RequestBody CategoryRequest req) {
+        VehicleCategory category = categoryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+        category.setName(req.getName());
+        category.setDescription(req.getDescription());
+        return ResponseEntity.ok(categoryRepository.save(category));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        categoryRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}
