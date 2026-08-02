@@ -1,0 +1,53 @@
+package com.goride.backend.controller;
+
+import com.goride.backend.dto.ContactRequest;
+import com.goride.backend.model.ContactMessage;
+import com.goride.backend.repository.ContactMessageRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/contacts")
+public class ContactMessageController {
+
+    @Autowired
+    private ContactMessageRepository contactMessageRepository;
+
+    @GetMapping
+    public List<ContactMessage> getAll() {
+        return contactMessageRepository.findAll();
+    }
+
+    @PostMapping
+    public ResponseEntity<ContactMessage> create(@RequestBody ContactRequest req) {
+        ContactMessage message = new ContactMessage();
+        applyRequest(message, req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(contactMessageRepository.save(message));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ContactMessage> update(@PathVariable Long id, @RequestBody ContactRequest req) {
+        ContactMessage message = contactMessageRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Message not found"));
+        applyRequest(message, req);
+        return ResponseEntity.ok(contactMessageRepository.save(message));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        contactMessageRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private void applyRequest(ContactMessage message, ContactRequest req) {
+        message.setName(req.getName());
+        message.setEmail(req.getEmail());
+        message.setSubject(req.getSubject());
+        message.setMessage(req.getMessage());
+        if (req.getStatus() != null) message.setStatus(ContactMessage.Status.valueOf(req.getStatus()));
+    }
+}
