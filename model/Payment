@@ -1,0 +1,47 @@
+package com.goride.backend.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "payments")
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "booking_id", nullable = false)
+    private Booking booking;
+
+    private Integer amount;
+    
+    private String method;
+
+    @Enumerated(EnumType.STRING)
+    private Status status = Status.Pending;
+
+    @Column(name = "paid_on")
+    private LocalDate paidOn;
+
+    public enum Status { Paid, Pending, Failed }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Booking getBooking() { return booking; }
+    public void setBooking(Booking booking) { this.booking = booking; }
+
+    public Integer getAmount() { return amount; }
+    public void setAmount(Integer amount) { this.amount = amount; }
+
+    public String getMethod() { return method; }
+    public void setMethod(String method) { this.method = method; }
+
+    public Status getStatus() { return status; }
+    public void setStatus(Status status) { this.status = status; }
+
+    public LocalDate getPaidOn() { return paidOn; }
+    public void setPaidOn(LocalDate paidOn) { this.paidOn = paidOn; }
+}
