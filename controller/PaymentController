@@ -1,0 +1,63 @@
+package com.goride.backend.controller;
+
+import com.goride.backend.dto.PaymentRequest;
+import com.goride.backend.model.Booking;
+import com.goride.backend.model.Payment;
+import com.goride.backend.repository.BookingRepository;
+import com.goride.backend.repository.PaymentRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/payments")
+public class PaymentController {
+
+    @Autowired
+    private PaymentRepository paymentRepository;
+
+    @Autowired
+    private BookingRepository bookingRepository;
+
+    @GetMapping
+    public List<Payment> getAll() {
+        return paymentRepository.findAll();
+    }
+
+    @PostMapping
+    public ResponseEntity<Payment> create(@RequestBody PaymentRequest req) {
+        Payment payment = new Payment();
+        applyRequest(payment, req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(paymentRepository.save(payment));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Payment> update(@PathVariable Long id, @RequestBody PaymentRequest req) {
+        Payment payment = paymentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Payment not found"));
+        applyRequest(payment, req);
+        return ResponseEntity.ok(paymentRepository.save(payment));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        paymentRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private void applyRequest(Payment payment, PaymentRequest req) {
+        if (req.getBookingId() != null) {
+            Booking booking = bookingRepository.findById(req.getBookingId())
+                    .orElseThrow(() -> new RuntimeException("Booking not found"));
+            payment.setBooking(booking);
+        }
+        payment.setAmount(req.getAmount());
+        payment.setMethod(req.getMethod());
+        if (req.getStatus() != null) payment.setStatus(Payment.Status.valueOf(req.getStatus()));
+        if (req.getPaidOn() != null) payment.setPaidOn(LocalDate.parse(req.getPaidOn()));
+    }
+}
