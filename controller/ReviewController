@@ -1,47 +1,77 @@
-package com.goride.backend.model;
+package com.goride.backend.controller;
 
-import jakarta.persistence.*;
+import com.goride.backend.dto.ReviewRequest;
+import com.goride.backend.model.Review;
+import com.goride.backend.model.User;
+import com.goride.backend.model.Vehicle;
+import com.goride.backend.repository.ReviewRepository;
+import com.goride.backend.repository.UserRepository;
+import com.goride.backend.repository.VehicleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import java.time.LocalDate;
+import java.util.List;
 
-@Entity
-@Table(name = "reviews")
-public class Review {
+@RestController
+@RequestMapping("/api/reviews")
+public class ReviewController {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Autowired
+    private ReviewRepository reviewRepository;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @Autowired
+    private UserRepository userRepository;
 
-    @ManyToOne
-    @JoinColumn(name = "vehicle_id", nullable = false)
-    private Vehicle vehicle;
+    @Autowired
+    private VehicleRepository vehicleRepository;
 
-    private Integer rating;
+    @GetMapping
+    public List<Review> getAll() {
+        return reviewRepository.findAll();
+    }
 
-    @Column(columnDefinition = "TEXT")
-    private String review;
+    @GetMapping("/recent")
+    public List<Review> getRecent() {
+        return reviewRepository.findTop5ByOrderByCreatedAtDesc();
+    }
 
-    @Column(name = "created_at")
-    private LocalDate createdAt;
+    @PostMapping
+    public ResponseEntity<Review> create(@RequestBody ReviewRequest req) {
+        Review review = new Review();
+        applyRequest(review, req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(reviewRepository.save(review));
+    }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    @PutMapping("/{id}")
+    public ResponseEntity<Review> update(@PathVariable Long id, @RequestBody ReviewRequest req) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Review not found"));
+        applyRequest(review, req);
+        return ResponseEntity.ok(reviewRepository.save(review));
+    }
 
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        reviewRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
 
-    public Vehicle getVehicle() { return vehicle; }
-    public void setVehicle(Vehicle vehicle) { this.vehicle = vehicle; }
-
-    public Integer getRating() { return rating; }
-    public void setRating(Integer rating) { this.rating = rating; }
-
-    public String getReview() { return review; }
-    public void setReview(String review) { this.review = review; }
-
-    public LocalDate getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDate createdAt) { this.createdAt = createdAt; }
+    private void applyRequest(Review review, ReviewRequest req) {
+        if (req.getUserId() != null) {
+            User user = userRepository.findById(req.getUserId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            review.setUser(user);
+        }
+        if (req.getVehicleId() != null) {
+            Vehicle vehicle = vehicleRepository.findById(req.getVehicleId())
+                    .orElseThrow(() -> new RuntimeException("Vehicle not found"));
+            review.setVehicle(vehicle);
+        }
+        review.setRating(req.getRating());
+        review.setReview(req.getReview());
+        if (req.getCreatedAt() != null) review.setCreatedAt(LocalDate.parse(req.getCreatedAt()));
+    }
 }
