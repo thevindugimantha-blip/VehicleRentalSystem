@@ -1,0 +1,77 @@
+package com.goride.backend.controller;
+
+import com.goride.backend.dto.BookingRequest;
+import com.goride.backend.model.Booking;
+import com.goride.backend.model.User;
+import com.goride.backend.model.Vehicle;
+import com.goride.backend.repository.BookingRepository;
+import com.goride.backend.repository.UserRepository;
+import com.goride.backend.repository.VehicleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/bookings")
+public class BookingController {
+
+    @Autowired
+    private BookingRepository bookingRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private VehicleRepository vehicleRepository;
+
+    @GetMapping
+    public List<Booking> getAll() {
+        return bookingRepository.findAll();
+    }
+
+    @GetMapping("/recent")
+    public List<Booking> getRecent() {
+        return bookingRepository.findTop5ByOrderByCreatedAtDesc();
+    }
+
+    @PostMapping
+    public ResponseEntity<Booking> create(@RequestBody BookingRequest req) {
+        Booking booking = new Booking();
+        applyRequest(booking, req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(bookingRepository.save(booking));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Booking> update(@PathVariable Long id, @RequestBody BookingRequest req) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Booking not found"));
+        applyRequest(booking, req);
+        return ResponseEntity.ok(bookingRepository.save(booking));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        bookingRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private void applyRequest(Booking booking, BookingRequest req) {
+        if (req.getUserId() != null) {
+            User user = userRepository.findById(req.getUserId())
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            booking.setUser(user);
+        }
+        if (req.getVehicleId() != null) {
+            Vehicle vehicle = vehicleRepository.findById(req.getVehicleId())
+                    .orElseThrow(() -> new RuntimeException("Vehicle not found"));
+            booking.setVehicle(vehicle);
+        }
+        if (req.getPickupDate() != null) booking.setPickupDate(LocalDate.parse(req.getPickupDate()));
+        if (req.getReturnDate() != null) booking.setReturnDate(LocalDate.parse(req.getReturnDate()));
+        if (req.getStatus() != null) booking.setStatus(Booking.Status.valueOf(req.getStatus()));
+    }
+}
