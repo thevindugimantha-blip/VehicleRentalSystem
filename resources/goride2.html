@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Ride — Rent. Ride. Explore.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<!-- Used by the admin dashboard only -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+
+:root{
+  --asphalt: #1B222C;
+  --asphalt-soft: #262F3B;
+  --ivory: #FAF6EF;
+  --card: #FFFFFF;
+  --charcoal: #23262B;
+  --muted: #6B7280;
+  --line: #E5DFD2;
+  --amber: #F5A623;
+  --amber-dark: #D98C0F;
+  --teal: #2F6F62;
+  --teal-soft: #E7EFEC;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --shadow-card: 0 10px 30px -14px rgba(27,34,44,0.25);
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+body{
+  margin:0;
+  font-family: var(--font-body);
+  color: var(--charcoal);
+  background: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3{
+  font-family: var(--font-display);
+  line-height: 1.1;
+  margin: 0 0 .5rem;
+  letter-spacing: -0.01em;
+}
+p{ margin: 0 0 1rem; color: var(--muted); }
+a{ color: inherit; text-decoration: none; }
+ul{ list-style: none; margin:0; padding:0; }
+button{ font-family: inherit; cursor: pointer; }
+
+.wrap{
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.eyebrow{
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: .6rem;
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* buttons */
+.btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .75rem 1.4rem;
+  border-radius: var(--radius-s);
+  font-weight: 600;
+  font-size: .92rem;
+  border: 1px solid transparent;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:focus-visible{ outline: 3px solid var(--amber); outline-offset: 2px; }
+.btn-solid{
+  background: var(--amber);
+  color: var(--asphalt);
+}
+.btn-solid:hover{ background: var(--amber-dark); transform: translateY(-1px); }
+.btn-ghost{
+  background: transparent;
+  color: var(--ivory);
+  border-color: rgba(250,246,239,0.35);
+}
+.btn-ghost:hover{ border-color: var(--ivory); }
+.btn-outline{
+  background: transparent;
+  border-color: var(--line);
+  color: var(--charcoal);
+}
+.btn-outline:hover{ border-color: var(--asphalt); }
+.btn-block{ width: 100%; }
+
+/* header */
+.site-header{
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--asphalt);
+}
+.header-inner{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  gap: 1rem;
+}
+.brand{
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--ivory);
+}
+.brand-mark{
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+}
+.brand-mark img{
+  height: 100%;
+  width: auto;
+  display: block;
+}
+.brand-name{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.main-nav{
+  display: flex;
+  gap: 2rem;
+  flex: 1;
+  justify-content: center;
+}
+.main-nav a{
+  color: rgba(250,246,239,0.8);
+  font-size: .94rem;
+  font-weight: 500;
+  transition: color .15s ease;
+}
+.main-nav a:hover{ color: var(--ivory); }
+.header-actions{ display: flex; align-items: center; gap: .8rem; }
+.nav-toggle{
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 8px;
+}
+.nav-toggle span{
+  width: 22px; height: 2px; background: var(--ivory); display:block; border-radius: 2px;
+}
+
+.hero{
+  position: relative;
+  background: var(--asphalt);
+  color: var(--ivory);
+  padding: 64px 0 100px;
+  overflow: hidden;
+}
+.hero-inner{
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+.hero h1{
+  font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+  color: var(--ivory);
+}
+.hero-sub{
+  color: rgba(250,246,239,0.72);
+  max-width: 46ch;
+  font-size: 1.02rem;
+}
+.hero .eyebrow{ color: var(--amber); }
+
+.search-console{
+  background: var(--card);
+  color: var(--charcoal);
+  border-radius: var(--radius-l);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.console-row{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .9rem;
+}
+.console-row:last-child{ grid-template-columns: 1fr 1fr auto; align-items: end; }
+.field{ display: flex; flex-direction: column; gap: .35rem; }
+.field label{
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.field input, .field select{
+  padding: .65rem .7rem;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-size: .92rem;
+  background: var(--ivory);
+  color: var(--charcoal);
+}
+.field input:focus, .field select:focus{
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+.console-submit{ white-space: nowrap; }
+
+.route-line{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background-image: repeating-linear-gradient(90deg, var(--amber) 0 26px, transparent 26px 46px);
+  opacity: .8;
+}
+
+.stats-strip{
+  background: var(--asphalt-soft);
+  border-top: 1px solid rgba(250,246,239,0.08);
+}
+.stats-inner{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 1.6rem 24px;
+}
+.stat{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--ivory);
+  border-left: 1px solid rgba(250,246,239,0.12);
+}
+.stat:first-child{ border-left: none; }
+.stat-num{
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--amber);
+}
+.stat-label{
+  font-size: .78rem;
+  color: rgba(250,246,239,0.65);
+  margin-top: .2rem;
+}
+
+section{ padding: 88px 0; }
+.section-head{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 2.4rem;
+  flex-wrap: wrap;
+}
+.section-head h2{ font-size: clamp(1.7rem, 3vw, 2.2rem); }
+
+.filter-tabs{ display: flex; gap: .5rem; flex-wrap: wrap; }
+.tab{
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: .5rem 1rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all .15s ease;
+}
+.tab:hover{ border-color: var(--asphalt); color: var(--charcoal); }
+.tab.is-active{
+  background: var(--asphalt);
+  border-color: var(--asphalt);
+  color: var(--ivory);
+}
+
+.fleet-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.vehicle-card{
+  background: var(--card);
+  border-radius: var(--radius-l);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.vehicle-card:hover{
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+.card-visual{
+  position: relative;
+  background: var(--teal-soft);
+  aspect-ratio: 16/10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.4rem;
+}
+.card-visual svg{ width: 78%; height: auto; color: var(--teal); }
+.card-photo{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.card-plate{
+  position: absolute;
+  top: 12px; left: 12px;
+  background: var(--asphalt);
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  padding: .3rem .55rem;
+  border-radius: 4px;
+  letter-spacing: .04em;
+}
+.card-fav{
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  color: var(--muted);
+  transition: color .15s ease, transform .15s ease;
+}
+.card-fav.is-fav{ color: #D64545; }
+.card-fav:hover{ transform: scale(1.08); }
+
+.card-body{
+  padding: 1.2rem 1.3rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  flex: 1;
+}
+.card-top{ display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.card-top h3{ font-size: 1.08rem; margin: 0; }
+.card-type{
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--teal);
+  font-weight: 600;
+}
+.card-rating{
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.card-specs{
+  display: flex;
+  gap: .9rem;
+  flex-wrap: wrap;
+  font-size: .8rem;
+  color: var(--muted);
+}
+.card-specs span{ display: flex; align-items: center; gap: .3rem; }
+.card-footer{
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: .8rem;
+  border-top: 1px dashed var(--line);
+}
+.card-price{ font-family: var(--font-mono); font-size: 1.1rem; font-weight: 600; }
+.card-price small{ font-family: var(--font-body); font-weight: 500; font-size: .74rem; color: var(--muted); }
+
+.empty-state{
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-l);
+}
+
+.how{ background: var(--asphalt); color: var(--ivory); }
+.how .eyebrow{ color: var(--amber); }
+.how h2{ color: var(--ivory); margin-bottom: 2.6rem; }
+.route-steps{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  position: relative;
+}
+.step{
+  background: var(--asphalt-soft);
+  border-radius: var(--radius-l);
+  padding: 1.8rem;
+  border: 1px solid rgba(250,246,239,0.08);
+}
+.step-plate{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px; height: 40px;
+  background: var(--amber);
+  color: var(--asphalt);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+.step h3{ color: var(--ivory); font-size: 1.1rem; }
+.step p{ color: rgba(250,246,239,0.65); margin: 0; font-size: .92rem; }
+
+.why-inner{
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 3rem;
+  align-items: center;
+}
+.why h2{ font-size: clamp(1.7rem, 3vw, 2.3rem); max-width: 16ch; }
+.why-list{ display: flex; flex-direction: column; gap: 1rem; margin-top: 1.4rem; }
+.why-list li{
+  color: var(--muted);
+  padding-left: 1.4rem;
+  position: relative;
+  font-size: .95rem;
+}
+.why-list li::before{
+  content: "";
+  position: absolute;
+  left: 0; top: .45em;
+  width: 8px; height: 8px;
+  background: var(--amber);
+  border-radius: 2px;
+}
+.why-list strong{ color: var(--charcoal); }
+.why-visual{ display: flex; justify-content: center; }
+.plate-card{
+  background: var(--asphalt);
+  color: var(--ivory);
+  border-radius: var(--radius-l);
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1.6/1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  border: 3px solid var(--amber);
+  box-shadow: var(--shadow-card);
+}
+.plate-label{ font-family: var(--font-mono); font-size: .78rem; letter-spacing: .3em; color: var(--amber); }
+.plate-number{ font-family: var(--font-mono); font-size: 2rem; font-weight: 600; letter-spacing: .06em; }
+
+.review-track{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.review-card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 1.6rem;
+}
+.review-quote{ color: var(--charcoal); font-size: .98rem; }
+.review-name{ font-family: var(--font-mono); font-size: .82rem; color: var(--teal); margin: 0; }
+
+.cta-band{ background: var(--amber); }
+.cta-inner{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.cta-inner h2{ color: var(--asphalt); margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); max-width: 22ch; }
+.cta-inner .btn-solid{ background: var(--asphalt); color: var(--ivory); }
+.cta-inner .btn-solid:hover{ background: #000; }
+
+.site-footer{ background: var(--asphalt); color: rgba(250,246,239,0.7); padding-top: 60px; }
+.footer-inner{
+  display: grid;
+  grid-template-columns: 1.2fr 2fr;
+  gap: 2rem;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(250,246,239,0.1);
+}
+.footer-brand{ color: var(--ivory); }
+.footer-brand .brand-mark{ margin-bottom: .6rem; display: inline-block; }
+.footer-brand p{ color: rgba(250,246,239,0.55); font-size: .88rem; margin-top: .6rem; }
+.footer-cols{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.footer-cols h4{ color: var(--ivory); font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .8rem; }
+.footer-cols a{ display: block; font-size: .88rem; padding: .3rem 0; color: rgba(250,246,239,0.6); }
+.footer-cols a:hover{ color: var(--amber); }
+.footer-bottom{
+  padding: 20px 24px 30px;
+  font-size: .8rem;
+  color: rgba(250,246,239,0.4);
+}
+
+.modal-overlay{
+  position: fixed; inset: 0;
+  background: rgba(27,34,44,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+.modal-overlay.is-open{ display: flex; }
+.modal{
+  background: var(--card);
+  border-radius: var(--radius-l);
+  max-width: 460px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 1.8rem;
+  position: relative;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.4);
+}
+.modal-close{
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--ivory);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.modal-close:hover{ color: var(--charcoal); }
+.modal h3{ font-size: 1.3rem; margin-bottom: .2rem; }
+.modal .modal-sub{ color: var(--muted); font-size: .88rem; margin-bottom: 1.2rem; }
+.modal-row{ display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: .9rem; }
+.modal-summary{
+  background: var(--ivory);
+  border-radius: var(--radius-m);
+  padding: 1rem;
+  margin: 1rem 0 1.3rem;
+  font-size: .9rem;
+}
+.modal-summary-row{ display: flex; justify-content: space-between; padding: .25rem 0; color: var(--muted); }
+.modal-summary-row.total{ border-top: 1px dashed var(--line); margin-top: .4rem; padding-top: .6rem; font-weight: 700; color: var(--charcoal); }
+.modal-summary-row.total span:last-child{ font-family: var(--font-mono); }
+
+/* toast */
+.toast{
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--asphalt);
+  color: var(--ivory);
+  padding: .9rem 1.4rem;
+  border-radius: var(--radius-s);
+  font-size: .9rem;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  z-index: 200;
+  border-left: 3px solid var(--amber);
+}
+.toast.is-visible{
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 980px){
+  .hero-inner{ grid-template-columns: 1fr; }
+  .why-inner{ grid-template-columns: 1fr; }
+  .why-visual{ order: -1; }
+  .fleet-grid{ grid-template-columns: repeat(2, 1fr); }
+  .route-steps{ grid-template-columns: 1fr; }
+  .review-track{ grid-template-columns: 1fr; }
+  .footer-inner{ grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px){
+  .main-nav{ display: none; }
+  .header-actions .btn-ghost{ display: none; }
+  .nav-toggle{ display: flex; }
+  .stats-inner{ grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; }
+  .stat:nth-child(3){ border-left: none; }
+  .console-row{ grid-template-columns: 1fr; }
+  .console-row:last-child{ grid-template-columns: 1fr; }
+  .fleet-grid{ grid-template-columns: 1fr; }
+  .footer-cols{ grid-template-columns: 1fr 1fr; }
+  .cta-inner{ flex-direction: column; text-align: center; }
+  .modal-row{ grid-template-columns: 1fr; }
+}
+
+.main-nav.is-open{
+  display: flex;
+  position: absolute;
+  top: 72px; left: 0; right: 0;
+  background: var(--asphalt);
+  flex-direction: column;
+  padding: 1rem 24px 1.6rem;
+  gap: 1rem;
+  border-top: 1px solid rgba(250,246,239,0.1);
+}
+
+/*Admin dashboard */
+.admin-view{
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--ivory);
+  overflow-y: auto;
+}
+.admin-view.is-open{ display: block; }
+
+.admin-login-wrap{
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--asphalt);
+  padding: 20px;
+}
+.admin-login-box{
+  background: var(--card);
+  width: 100%;
+  max-width: 360px;
+  border-radius: var(--radius-l);
+  padding: 2rem 1.8rem;
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,0.5);
+}
+.admin-login-box h1{ font-size: 1.4rem; margin: 0 0 .3rem; }
+.admin-login-box .sub{ font-size: .9rem; margin-bottom: 1.4rem; }
+.admin-error{
+  background: #FDECEC;
+  color: #B3261E;
+  font-size: .85rem;
+  padding: .6rem .8rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  display: none;
+}
+.admin-error.show{ display: block; }
+.admin-back{
+  display: block;
+  text-align: center;
+  margin-top: 1.2rem;
+  font-size: .85rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  width: 100%;
+}
+.admin-back:hover{ color: var(--charcoal); }
+
+.admin-header{
+  background: var(--asphalt);
+  color: var(--ivory);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.admin-main{ max-width: 1100px; margin: 0 auto; padding: 2rem; }
+.admin-main h1{ font-size: 1.6rem; margin-bottom: 1.4rem; }
+.admin-stat-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2.2rem;
+}
+.admin-stat-card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+.admin-stat-num{
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--teal);
+}
+.admin-stat-label{ font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+.admin-table-wrap{
+  overflow-x: auto;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+.admin-table{ width: 100%; border-collapse: collapse; background: var(--card); }
+.admin-table th, .admin-table td{
+  text-align: left;
+  padding: .8rem 1rem;
+  font-size: .9rem;
+  border-bottom: 1px solid var(--line);
+}
+.admin-table th{
+  background: var(--asphalt-soft);
+  color: var(--ivory);
+  font-weight: 600;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.admin-table tr:last-child td{ border-bottom: none; }
+.admin-plate{ font-family: var(--font-mono); font-size: .82rem; color: var(--muted); }
+
+.footer-link-btn{
+  display: block; font-size: .88rem; padding: .3rem 0; color: rgba(250,246,239,0.6);
+  background: none; border: none; text-align: left; font-family: inherit; cursor: pointer;
+}
+.footer-link-btn:hover{ color: var(--amber); }
+
+@media (max-width: 720px){
+  .admin-stat-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+
+
+/* ADMIN DASHBOARD */
+.admin-view :where(h1,h2,h3,h5){ font-family: 'Plus Jakarta Sans', sans-serif; }
+
+.admin-sidebar{
+  position: fixed; top: 0; left: 0; bottom: 0; width: 264px;
+  background: #0f1a2e; display: flex; flex-direction: column;
+  z-index: 1000; transition: transform .25s ease;
+}
+.admin-sidebar-brand{ display: flex; align-items: center; gap: .7rem; padding: 1.5rem 1.4rem; }
+.admin-brand-mark{ width: 38px; height: 38px; background: #2f6fed; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.05rem; flex-shrink: 0; }
+.admin-brand-text{ font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.15rem; color: #fff; display: flex; flex-direction: column; line-height: 1.15; }
+.admin-brand-text small{ font-family: 'Inter', sans-serif; font-weight: 500; font-size: .68rem; color: #9aa4b2; letter-spacing: .08em; text-transform: uppercase; }
+
+.admin-sidebar-nav{ flex: 1; padding: .6rem .9rem; display: flex; flex-direction: column; gap: .2rem; overflow-y: auto; }
+.admin-nav-link{ display: flex; align-items: center; gap: .85rem; padding: .72rem .9rem; border-radius: 8px; color: rgba(255,255,255,0.6); font-size: .89rem; font-weight: 500; transition: background .15s ease, color .15s ease; text-decoration: none; }
+.admin-nav-link i{ width: 18px; text-align: center; font-size: .95rem; }
+.admin-nav-link:hover{ background: rgba(255,255,255,0.06); color: #fff; }
+.admin-nav-link.active{ background: #2f6fed; color: #fff; box-shadow: 0 6px 16px -6px rgba(47,111,237,0.6); }
+.admin-sidebar-footer{ padding: .9rem; border-top: 1px solid rgba(255,255,255,0.08); }
+.admin-logout-link:hover{ background: rgba(229,72,77,0.15); color: #ff8a8d; }
+.admin-sidebar-backdrop{ display: none; position: fixed; inset: 0; background: rgba(15,26,46,0.5); z-index: 900; }
+
+.admin-main-wrap{ margin-left: 264px; min-height: 100vh; display: flex; flex-direction: column; }
+.admin-topbar{ position: sticky; top: 0; z-index: 500; background: #fff; border-bottom: 1px solid #e3e8ef; padding: .8rem 1.6rem; display: flex; align-items: center; gap: 1rem; }
+.admin-icon-btn{ width: 40px; height: 40px; border-radius: 10px; border: 1px solid #e3e8ef; background: #fff; color: #3d4657; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.admin-icon-btn:hover{ background: #eef1f6; }
+.admin-sidebar-toggle{ display: none; }
+
+.admin-topbar-search{ flex: 1; max-width: 420px; display: flex; align-items: center; gap: .6rem; background: #eef1f6; border-radius: 10px; padding: .55rem .9rem; color: #6b7488; }
+.admin-topbar-search input{ border: none; background: transparent; outline: none; font-size: .88rem; width: 100%; color: #1a2332; font-family: 'Inter', sans-serif; }
+
+.admin-topbar-actions{ margin-left: auto; display: flex; align-items: center; gap: .7rem; }
+.admin-notif-dot{ position: absolute; top: -4px; right: -4px; background: #e5484d; color: #fff; font-size: .62rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+.admin-notif-menu{ width: 300px; padding: .5rem; border: none; box-shadow: 0 6px 24px -10px rgba(15,26,46,0.12); border-radius: 14px; }
+.admin-notif-item{ display: flex; gap: .7rem; padding: .6rem .5rem; border-radius: 8px; align-items: flex-start; }
+.admin-notif-item:hover{ background: #f6f8fb; }
+.admin-notif-item i{ margin-top: .2rem; }
+.admin-notif-item strong{ display: block; font-size: .84rem; color: #1a2332; font-family: 'Inter', sans-serif; }
+.admin-notif-item span{ font-size: .78rem; color: #6b7488; }
+
+.admin-profile{ display: flex; align-items: center; gap: .6rem; background: none; border: none; padding: .3rem .5rem; border-radius: 10px; }
+.admin-profile:hover{ background: #eef1f6; }
+.admin-profile img{ width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.admin-profile-name{ text-align: left; line-height: 1.15; font-size: .85rem; font-weight: 600; color: #1a2332; font-family: 'Inter', sans-serif; }
+.admin-profile-name small{ display: block; font-weight: 400; font-size: .72rem; color: #6b7488; }
+
+.admin-btn-logout{ background: #1a2332; color: #fff; border: none; border-radius: 10px; padding: .6rem 1.1rem; font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; gap: .5rem; font-family: 'Inter', sans-serif; }
+.admin-btn-logout:hover{ background: #0f1a2e; color: #fff; }
+
+.admin-alert-zone{ position: fixed; top: 90px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: .6rem; width: min(340px, 90vw); }
+.admin-toast-alert{ background: #fff; border-radius: 8px; box-shadow: 0 6px 24px -10px rgba(15,26,46,0.12); padding: .85rem 1rem; display: flex; align-items: flex-start; gap: .7rem; font-size: .86rem; border-left: 4px solid #17a367; font-family: 'Inter', sans-serif; }
+.admin-toast-alert.error{ border-left-color: #e5484d; }
+.admin-toast-alert.success i{ color: #17a367; }
+.admin-toast-alert.error i{ color: #e5484d; }
+
+.admin-page-content{ padding: 1.6rem; flex: 1; background: #f6f8fb; }
+.admin-page-section{ display: none; }
+.admin-page-section.active{ display: block; }
+.admin-page-head{ display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.admin-page-head h1{ font-size: 1.5rem; font-weight: 800; color: #1a2332; }
+.admin-page-head p{ margin: .3rem 0 0; color: #6b7488; font-size: .9rem; font-family: 'Inter', sans-serif; }
+
+.admin-btn-primary{ background: #2f6fed; color: #fff; border: none; border-radius: 10px; padding: .65rem 1.2rem; font-size: .87rem; font-weight: 600; display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; font-family: 'Inter', sans-serif; }
+.admin-btn-primary:hover{ background: #2559c9; color: #fff; }
+.admin-btn-danger{ background: #e5484d; color: #fff; border: none; border-radius: 10px; padding: .6rem 1.3rem; font-weight: 600; font-size: .87rem; font-family: 'Inter', sans-serif; }
+.admin-btn-danger:hover{ background: #c73438; color: #fff; }
+.admin-btn-cancel{ background: #eef1f6; color: #3d4657; border: none; border-radius: 10px; padding: .6rem 1.2rem; font-weight: 600; font-size: .87rem; font-family: 'Inter', sans-serif; }
+.admin-btn-cancel:hover{ background: #e3e8ef; }
+
+.admin-summary-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+.admin-summary-card{ background: #fff; border-radius: 20px; padding: 1.3rem 1.4rem; box-shadow: 0 6px 24px -10px rgba(15,26,46,0.12); display: flex; align-items: flex-start; gap: 1rem; transition: transform .15s ease; }
+.admin-summary-card:hover{ transform: translateY(-3px); }
+.admin-summary-icon{ width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.admin-summary-text{ display: flex; flex-direction: column; gap: .15rem; }
+.admin-summary-num{ font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 800; color: #1a2332; }
+.admin-summary-label{ font-size: .82rem; color: #6b7488; font-weight: 500; font-family: 'Inter', sans-serif; }
+.admin-icon-blue{ background: #eaf1ff; color: #2f6fed; }
+.admin-icon-green{ background: #e8f9f1; color: #17a367; }
+.admin-icon-purple{ background: #f1ecfd; color: #8355e8; }
+.admin-icon-amber{ background: #fef3e2; color: #d68a13; }
+.admin-icon-teal{ background: #e4f7f9; color: #0f9aa6; }
+.admin-icon-red{ background: #fdeceb; color: #e5484d; }
+
+.admin-panel{ background: #fff; border-radius: 20px; box-shadow: 0 6px 24px -10px rgba(15,26,46,0.12); overflow: hidden; }
+.admin-panel-head{ display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.4rem; border-bottom: 1px solid #eef1f6; }
+.admin-panel-head h2{ font-size: 1rem; font-weight: 700; color: #1a2332; }
+.admin-panel-link{ font-size: .82rem; font-weight: 600; color: #2f6fed; text-decoration: none; }
+.admin-panel-toolbar{ padding: 1.1rem 1.4rem; border-bottom: 1px solid #eef1f6; }
+.admin-table-search{ display: flex; align-items: center; gap: .6rem; background: #eef1f6; border-radius: 10px; padding: .55rem .9rem; max-width: 320px; color: #6b7488; }
+.admin-table-search input{ border: none; background: transparent; outline: none; font-size: .85rem; width: 100%; color: #1a2332; font-family: 'Inter', sans-serif; }
+.admin-panel-footer{ padding: 1rem 1.4rem; border-top: 1px solid #eef1f6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .7rem; }
+
+.admin-data-table{ width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; }
+.admin-data-table th{ text-align: left; padding: .8rem 1.4rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: #6b7488; background: #f6f8fb; white-space: nowrap; }
+.admin-data-table td{ padding: .85rem 1.4rem; font-size: .86rem; color: #3d4657; border-top: 1px solid #eef1f6; vertical-align: middle; white-space: nowrap; }
+.admin-data-table tbody tr:hover{ background: #f6f8fb; }
+.admin-cell-strong{ color: #1a2332; font-weight: 600; }
+.admin-cell-muted{ color: #6b7488; }
+.admin-cell-wrap{ white-space: normal; max-width: 260px; }
+.admin-table-avatar{ width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.admin-table-thumb{ width: 54px; height: 38px; border-radius: 8px; object-fit: cover; background: #eef1f6; }
+
+.admin-badge-pill{ display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; font-size: .74rem; font-weight: 600; font-family: 'Inter', sans-serif; }
+.admin-badge-pill::before{ content:""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.admin-badge-green{ background: #e8f9f1; color: #17a367; }
+.admin-badge-red{ background: #fdeceb; color: #e5484d; }
+.admin-badge-amber{ background: #fef3e2; color: #d68a13; }
+.admin-badge-blue{ background: #eaf1ff; color: #2f6fed; }
+.admin-badge-gray{ background: #eef1f6; color: #6b7488; }
+.admin-badge-purple{ background: #f1ecfd; color: #8355e8; }
+
+.admin-star-rating{ color: #d68a13; font-size: .82rem; white-space: nowrap; }
+.admin-row-actions{ display: flex; gap: .4rem; justify-content: flex-end; }
+.admin-row-action-btn{ width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e3e8ef; background: #fff; color: #6b7488; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+.admin-row-action-btn.view:hover{ background: #eaf1ff; color: #2f6fed; border-color: #eaf1ff; }
+.admin-row-action-btn.edit:hover{ background: #fef3e2; color: #d68a13; border-color: #fef3e2; }
+.admin-row-action-btn.delete:hover{ background: #fdeceb; color: #e5484d; border-color: #fdeceb; }
+.admin-empty-row td{ text-align: center; padding: 2.5rem 1rem; color: #9aa4b2; white-space: normal; }
+
+.admin-page-btn{ width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e3e8ef; background: #fff; color: #3d4657; font-size: .82rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }
+.admin-page-btn:hover{ background: #eef1f6; }
+.admin-page-btn.active{ background: #2f6fed; border-color: #2f6fed; color: #fff; }
+.admin-page-btn:disabled{ opacity: .4; cursor: not-allowed; }
+.admin-pagination-info{ font-size: .82rem; color: #6b7488; font-family: 'Inter', sans-serif; }
+.admin-pagination-controls{ display: flex; gap: .35rem; }
+
+.admin-review-list{ padding: .5rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: 1rem; font-family: 'Inter', sans-serif; }
+.admin-review-item{ display: flex; gap: .8rem; padding-top: 1rem; border-top: 1px solid #eef1f6; }
+.admin-review-item:first-child{ border-top: none; padding-top: 0; }
+.admin-review-item img{ width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.admin-review-item-name{ font-size: .85rem; font-weight: 700; color: #1a2332; }
+.admin-review-item-vehicle{ font-size: .76rem; color: #6b7488; }
+.admin-review-item-text{ font-size: .82rem; color: #3d4657; margin-top: .3rem; }
+
+.admin-view .modal-content{ border: none; border-radius: 20px; overflow: hidden; font-family: 'Inter', sans-serif; }
+.admin-view .modal-header{ border-bottom: 1px solid #eef1f6; padding: 1.2rem 1.4rem; }
+.admin-view .modal-title{ font-size: 1.05rem; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
+.admin-view .modal-body{ padding: 1.4rem; }
+.admin-view .modal-footer{ border-top: 1px solid #eef1f6; padding: 1rem 1.4rem; }
+.admin-form-field{ margin-bottom: 1rem; }
+.admin-form-field label{ display: block; font-size: .78rem; font-weight: 600; color: #3d4657; margin-bottom: .35rem; }
+.admin-form-field input, .admin-form-field select, .admin-form-field textarea{ width: 100%; padding: .6rem .8rem; border: 1px solid #e3e8ef; border-radius: 8px; font-size: .87rem; font-family: 'Inter', sans-serif; color: #1a2332; background: #f6f8fb; }
+.admin-form-field input:focus, .admin-form-field select:focus, .admin-form-field textarea:focus{ outline: 2px solid #4a83f2; outline-offset: 1px; background: #fff; }
+.admin-delete-icon{ width: 60px; height: 60px; border-radius: 50%; background: #fdeceb; color: #e5484d; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto; }
+.admin-view-row{ display: flex; justify-content: space-between; padding: .6rem 0; border-bottom: 1px solid #eef1f6; font-size: .87rem; }
+.admin-view-row:last-child{ border-bottom: none; }
+.admin-view-row span:first-child{ color: #6b7488; }
+.admin-view-row span:last-child{ color: #1a2332; font-weight: 600; text-align: right; }
+
+@media (max-width: 991px){
+  .admin-sidebar{ transform: translateX(-100%); }
+  .admin-sidebar.is-open{ transform: translateX(0); }
+  .admin-sidebar-backdrop.is-open{ display: block; }
+  .admin-main-wrap{ margin-left: 0; }
+  .admin-summary-grid{ grid-template-columns: repeat(2, 1fr); }
+  .admin-sidebar-toggle{ display: flex; }
+}
+@media (max-width: 720px){
+  .admin-topbar{ padding: .7rem 1rem; }
+  .admin-topbar-search{ display: none; }
+  .admin-page-content{ padding: 1rem; }
+  .admin-summary-grid{ grid-template-columns: 1fr; }
+  .admin-page-head{ flex-direction: column; align-items: stretch; }
+  .admin-panel-footer{ flex-direction: column; align-items: flex-start; }
+}
+
+</style>
+</head>
+<body>
+
+<div id="publicSite">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark"><img src="images/goride-logo.png" alt="Go Ride"></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="#fleet">Fleet</a>
+      <a href="#how">How it works</a>
+      <a href="#why">Why us</a>
+      <a href="#reviews">Reviews</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="signInBtn">Sign in</button>
+      <button class="btn btn-ghost" id="loginNavBtn">Login</button>
+      <a href="#fleet" class="btn btn-solid">Book a vehicle</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Self-drive rentals · 42 cities</p>
+      <h1>Rent the ride.<br>Own the road.</h1>
+      <p class="hero-sub">Sedans, SUVs, bikes and vans — unlocked by the hour or the week. No counters, no queues, just a plate number and a set of keys waiting for you.</p>
+    </div>
+
+    <form class="search-console" id="searchForm">
+      <div class="console-row">
+        <div class="field">
+          <label for="pickupCity">Pickup city</label>
+          <input type="text" id="pickupCity" placeholder="Colombo, Kandy, Galle…" value="Colombo">
+        </div>
+        <div class="field">
+          <label for="vehicleType">Vehicle type</label>
+          <select id="vehicleType">
+            <option value="all">All types</option>
+            <option value="sedan">Sedan</option>
+            <option value="suv">SUV</option>
+            <option value="van">Van</option>
+            <option value="bike">Bike</option>
+          </select>
+        </div>
+      </div>
+      <div class="console-row">
+        <div class="field">
+          <label for="pickupDate">Pickup</label>
+          <input type="date" id="pickupDate">
+        </div>
+        <div class="field">
+          <label for="returnDate">Return</label>
+          <input type="date" id="returnDate">
+        </div>
+        <button type="submit" class="btn btn-solid console-submit">Find a vehicle</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="route-line" aria-hidden="true"></div>
+</section>
+
+<section class="stats-strip">
+  <div class="wrap stats-inner">
+    <div class="stat"><span class="stat-num">318</span><span class="stat-label">vehicles live</span></div>
+    <div class="stat"><span class="stat-num">42</span><span class="stat-label">cities covered</span></div>
+    <div class="stat"><span class="stat-num">4.8</span><span class="stat-label">average rating</span></div>
+    <div class="stat"><span class="stat-num">12 min</span><span class="stat-label">avg. handover time</span></div>
+  </div>
+</section>
+
+<section class="fleet" id="fleet">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The fleet</p>
+        <h2>Pick your plate</h2>
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab is-active" data-filter="all">All</button>
+        <button class="tab" data-filter="sedan">Sedan</button>
+        <button class="tab" data-filter="suv">SUV</button>
+        <button class="tab" data-filter="van">Van</button>
+        <button class="tab" data-filter="bike">Bike</button>
+      </div>
+    </div>
+
+    <div class="fleet-grid" id="fleetGrid"><!-- cards injected by JS --></div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <p class="eyebrow">The route</p>
+    <h2>Three stops to the keys</h2>
+
+    <div class="route-steps">
+      <div class="step">
+        <span class="step-plate">A</span>
+        <h3>Choose your vehicle</h3>
+        <p>Filter by type, seats or budget and lock in your pickup and return dates.</p>
+      </div>
+      <div class="step">
+        <span class="step-plate">B</span>
+        <h3>Confirm &amp; pay</h3>
+        <p>Review the total up front — no hidden mileage fees or surprise add-ons.</p>
+      </div>
+      <div class="step">
+        <span class="step-plate">C</span>
+        <h3>Collect &amp; drive</h3>
+        <p>Meet your host at the pickup point, do a 2-minute walkaround, and go.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap why-inner">
+    <div class="why-copy">
+      <p class="eyebrow">Why Go Ride</p>
+      <h2>Built for people who'd rather be driving than waiting</h2>
+      <ul class="why-list">
+        <li><strong>Transparent pricing.</strong> The price on the card is the price you pay. Tax and insurance included.</li>
+        <li><strong>Verified vehicles.</strong> Every car and bike passes a 40-point check before it's listed.</li>
+        <li><strong>Free cancellation.</strong> Plans change — cancel up to 24 hours before pickup, no charge.</li>
+        <li><strong>Real humans, 24/7.</strong> A road-side line that actually picks up.</li>
+      </ul>
+    </div>
+    <div class="why-visual" aria-hidden="true">
+      <div class="plate-card">
+        <span class="plate-label">GO RIDE</span>
+        <span class="plate-number">GR · 2481</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <p class="eyebrow">Reviews</p>
+    <h2>From the driver's seat</h2>
+
+    <div class="review-track" id="reviewTrack">
+      <div class="review-card">
+        <p class="review-quote">Booked an SUV for a weekend trip to Ella — the whole thing took four minutes and the car was spotless.</p>
+        <p class="review-name">Nadeesha P.</p>
+      </div>
+      <div class="review-card">
+        <p class="review-quote">I rent a bike from Go Ride most weeks now. Pricing is exactly what it says, every time.</p>
+        <p class="review-name">Ruwan K.</p>
+      </div>
+      <div class="review-card">
+        <p class="review-quote">Cancelled a booking the night before a trip fell through. Refund landed before I'd even finished packing.</p>
+        <p class="review-name">Ishara D.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <h2>Your next trip is a plate number away.</h2>
+    <a href="#fleet" class="btn btn-solid">Browse the fleet</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><img src="images/goride-logo.png" alt="Go Ride"></span>
+      <p>Self-drive vehicle rentals across Sri Lanka.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Company</h4>
+        <a href="#why">About</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#how">How it works</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="#">Help centre</a>
+        <a href="#">Cancellations</a>
+        <a href="#">Contact</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="#">Insurance</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Go Ride. All rights reserved.</span>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+    <div id="modalContent"><!-- injected by JS --></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div>
+
+
+<div class="admin-view" id="loginView">
+  <div class="admin-login-wrap">
+    <div class="admin-login-box">
+      <span class="brand-mark"><img src="images/goride-logo.png" alt="Go Ride"></span>
+      <h1>Log in</h1>
+      <p class="sub">Customers and admins both log in here.</p>
+
+      <div class="admin-error" id="loginErrorMsg">Incorrect username/phone or password.</div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username or phone number</label>
+          <input type="text" id="loginUser" autocomplete="username" required>
+        </div>
+        <div class="field" style="margin-top:.9rem;">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-solid btn-block" style="margin-top:1.3rem;">Log in</button>
+      </form>
+
+      <button type="button" class="admin-back" id="loginBackBtn">← Back to site</button>
+      <button type="button" class="admin-back" id="previewDemoBtn" style="margin-top:.4rem;">Preview sample profile (no backend needed)</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-view" id="customerProfileView">
+  <header class="admin-header">
+    <div class="brand">
+      <span class="brand-mark"><img src="images/goride-logo.png" alt="Go Ride"></span>
+      <span class="brand-name">My profile</span>
+    </div>
+    <button class="btn btn-ghost" id="customerLogoutBtn">Log out</button>
+  </header>
+
+  <main class="admin-main">
+    <h1>Welcome back<span id="customerWelcomeName"></span></h1>
+
+    <div class="admin-stat-grid" id="customerStatGrid"><!-- filled by JS --></div>
+
+    <div class="section-head">
+      <div><h2>Your details</h2></div>
+    </div>
+    <div class="admin-table-wrap" style="margin-bottom:2.4rem;">
+      <table class="admin-table">
+        <tbody id="customerDetailsBody"><!-- filled by JS --></tbody>
+      </table>
+    </div>
+
+    <div class="section-head">
+      <div><h2>Your bookings</h2></div>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Vehicle</th><th>Plate</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody id="customerBookingsBody"><!-- filled by JS --></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="admin-view" id="adminDashboardView">
+
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="admin-sidebar-brand">
+      <span class="admin-brand-mark"><i class="fa-solid fa-car-side"></i></span>
+      <span class="admin-brand-text">Go Ride<small>Admin</small></span>
+    </div>
+
+    <nav class="admin-sidebar-nav">
+      <a href="#" class="admin-nav-link active" data-admin-page="adm-dashboard"><i class="fa-solid fa-grip"></i><span>Dashboard</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-users"><i class="fa-solid fa-users"></i><span>User Management</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-vehicles"><i class="fa-solid fa-car"></i><span>Vehicle Management</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-categories"><i class="fa-solid fa-tags"></i><span>Vehicle Categories</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-bookings"><i class="fa-solid fa-calendar-check"></i><span>Booking Management</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-payments"><i class="fa-solid fa-credit-card"></i><span>Payment Management</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-reviews"><i class="fa-solid fa-star"></i><span>Review Management</span></a>
+      <a href="#" class="admin-nav-link" data-admin-page="adm-contacts"><i class="fa-solid fa-envelope"></i><span>Contact Management</span></a>
+    </nav>
+
+    <div class="admin-sidebar-footer">
+      <a href="#" class="admin-nav-link admin-logout-link" id="adminSidebarLogout"><i class="fa-solid fa-right-from-bracket"></i><span>Back to site</span></a>
+    </div>
+  </aside>
+  <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+  <div class="admin-main-wrap">
+
+    <header class="admin-topbar">
+      <button class="admin-icon-btn admin-sidebar-toggle" id="adminSidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+
+      <div class="admin-topbar-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search anything…" id="adminGlobalSearch">
+      </div>
+
+      <div class="admin-topbar-actions">
+        <div class="dropdown">
+          <button class="admin-icon-btn position-relative" data-bs-toggle="dropdown" aria-label="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="admin-notif-dot">3</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end admin-notif-menu">
+            <li class="admin-notif-item"><i class="fa-solid fa-calendar-check text-primary"></i><div><strong>New booking</strong><span>Nadeesha P. booked Corolla Altis</span></div></li>
+            <li class="admin-notif-item"><i class="fa-solid fa-credit-card text-success"></i><div><strong>Payment received</strong><span>Rs. 8,200 from Ruwan K.</span></div></li>
+            <li class="admin-notif-item"><i class="fa-solid fa-star text-warning"></i><div><strong>New review</strong><span>5★ review on Sportage EX</span></div></li>
+          </ul>
+        </div>
+
+        <div class="dropdown">
+          <button class="admin-profile" data-bs-toggle="dropdown">
+            <img src="https://i.pravatar.cc/64?img=12" alt="Admin avatar">
+            <span class="admin-profile-name d-none d-md-block">Admin<small>Administrator</small></span>
+            <i class="fa-solid fa-chevron-down d-none d-md-block"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-user"></i> My profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#" id="adminProfileLogout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+          </ul>
+        </div>
+
+        <button class="admin-btn-logout d-none d-md-inline-flex" id="adminTopbarLogout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-alert-zone" id="adminAlertZone"></div>
+
+    <main class="admin-page-content">
+
+      <section class="admin-page-section active" id="adm-page-dashboard">
+        <div class="admin-page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Welcome back — here's what's happening across Go Ride today.</p>
+          </div>
+        </div>
+
+        <div class="admin-summary-grid" id="adminSummaryGrid"><!-- filled by JS --></div>
+
+        <div class="row g-4 mt-1">
+          <div class="col-lg-7">
+            <div class="admin-panel">
+              <div class="admin-panel-head">
+                <h2>Recent bookings</h2>
+                <a href="#" class="admin-panel-link" data-admin-page-link="adm-bookings">View all</a>
+              </div>
+              <div class="table-responsive">
+                <table class="admin-data-table" id="adminRecentBookingsTable">
+                  <thead><tr><th>Booking ID</th><th>Customer</th><th>Vehicle</th><th>Status</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="admin-panel">
+              <div class="admin-panel-head">
+                <h2>Latest reviews</h2>
+                <a href="#" class="admin-panel-link" data-admin-page-link="adm-reviews">View all</a>
+              </div>
+              <div class="admin-review-list" id="adminLatestReviewsList"><!-- filled by JS --></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-users" data-admin-module="users">
+        <div class="admin-page-head">
+          <div>
+            <h1>User Management</h1>
+            <p>Every account registered on Go Ride, staff and customers alike.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="users"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search users…" data-admin-search="users"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>ID</th><th>Profile</th><th>Full name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="users"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="users"></div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-vehicles" data-admin-module="vehicles">
+        <div class="admin-page-head">
+          <div>
+            <h1>Vehicle Management</h1>
+            <p>The full fleet — pricing, category, and availability.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="vehicles"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search vehicles…" data-admin-search="vehicles"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>Image</th><th>Vehicle name</th><th>Brand</th><th>Category</th><th>Price / day</th><th>Availability</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="vehicles"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="vehicles"></div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-categories" data-admin-module="categories">
+        <div class="admin-page-head">
+          <div>
+            <h1>Vehicle Category Management</h1>
+            <p>Group vehicles into categories customers can filter by.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="categories"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search categories…" data-admin-search="categories"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>ID</th><th>Category name</th><th>Description</th><th># Vehicles</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="categories"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="categories"></div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-bookings" data-admin-module="bookings">
+        <div class="admin-page-head">
+          <div>
+            <h1>Booking Management</h1>
+            <p>Every reservation, from request to return.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="bookings"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search bookings…" data-admin-search="bookings"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>Booking ID</th><th>Customer</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="bookings"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="bookings"></div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-payments" data-admin-module="payments">
+        <div class="admin-page-head">
+          <div>
+            <h1>Payment Management</h1>
+            <p>Track every transaction across the platform.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="payments"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search payments…" data-admin-search="payments"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>Payment ID</th><th>Customer</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="payments"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="payments"></div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-reviews" data-admin-module="reviews">
+        <div class="admin-page-head">
+          <div>
+            <h1>Review Management</h1>
+            <p>What customers are saying about their rentals.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="reviews"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search reviews…" data-admin-search="reviews"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Vehicle</th><th>Rating</th><th>Review</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="reviews"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="reviews"></div>
+        </div>
+      </section>
+
+      <section class="admin-page-section" id="adm-page-contacts" data-admin-module="contacts">
+        <div class="admin-page-head">
+          <div>
+            <h1>Contact Management</h1>
+            <p>Messages sent in through the site's contact form.</p>
+          </div>
+          <button class="admin-btn-primary" data-admin-add="contacts"><i class="fa-solid fa-plus"></i> Add New</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-table-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search messages…" data-admin-search="contacts"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-data-table">
+              <thead><tr><th>Message ID</th><th>Customer name</th><th>Email</th><th>Subject</th><th>Message</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+              <tbody data-admin-table-body="contacts"></tbody>
+            </table>
+          </div>
+          <div class="admin-panel-footer" data-admin-pagination="contacts"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</div>
+
+<div class="modal fade" id="adminFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="adminFormModalTitle">Add item</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="adminFormModalForm">
+        <div class="modal-body" id="adminFormModalBody"><!-- fields injected by JS --></div>
+        <div class="modal-footer">
+          <button type="button" class="admin-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="admin-btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="adminViewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="adminViewModalBody"><!-- filled by JS --></div>
+      <div class="modal-footer">
+        <button type="button" class="admin-btn-cancel" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="adminDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center py-4">
+        <div class="admin-delete-icon"><i class="fa-solid fa-trash"></i></div>
+        <h5 class="mt-3">Delete this item?</h5>
+        <p class="text-muted mb-0">This can't be undone. The record will be permanently removed.</p>
+      </div>
+      <div class="modal-footer justify-content-center border-0 pb-4">
+        <button type="button" class="admin-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="admin-btn-danger" id="adminConfirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+const ICONS = {
+  sedan: `<svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 40 L16 24 Q22 14 36 14 L74 14 Q86 14 92 24 L108 40" />
+    <path d="M6 40 L114 40 L110 48 L10 48 Z" />
+    <circle cx="30" cy="48" r="7" fill="#fff"/>
+    <circle cx="90" cy="48" r="7" fill="#fff"/>
+    <line x1="40" y1="14" x2="36" y2="40" />
+    <line x1="70" y1="14" x2="76" y2="40" />
+  </svg>`,
+  suv: `<svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 42 L14 20 Q18 12 30 12 L88 12 Q100 12 104 22 L112 42" />
+    <path d="M4 42 L116 42 L112 52 L8 52 Z" />
+    <circle cx="28" cy="52" r="8" fill="#fff"/>
+    <circle cx="92" cy="52" r="8" fill="#fff"/>
+    <line x1="46" y1="12" x2="44" y2="42" />
+    <line x1="76" y1="12" x2="78" y2="42" />
+  </svg>`,
+  van: `<svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 44 L6 20 Q6 14 14 14 L86 14 Q94 14 98 22 L114 34 L114 44" />
+    <path d="M4 44 L116 44 L112 52 L8 52 Z" />
+    <circle cx="26" cy="52" r="8" fill="#fff"/>
+    <circle cx="96" cy="52" r="8" fill="#fff"/>
+    <line x1="86" y1="14" x2="86" y2="44" />
+    <line x1="34" y1="14" x2="34" y2="44" />
+  </svg>`,
+  bike: `<svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="26" cy="46" r="14" />
+    <circle cx="94" cy="46" r="14" />
+    <path d="M26 46 L50 22 L70 22 L94 46" />
+    <path d="M50 22 L58 34 L94 46" />
+    <path d="M58 34 L46 46" />
+    <path d="M70 22 L74 14 L84 14" />
+  </svg>`
+};
+
+function handleVehicleImageError(imgEl){
+  const type = imgEl.dataset.vehicleType;
+  const icon = ICONS[type];
+  if(icon){
+    imgEl.replaceWith(document.createRange().createContextualFragment(icon));
+  }
+}
+
+const API_BASE = "http://localhost:8080/api";
+
+const SAMPLE_VEHICLES = [
+  { id: "s1", name: "Corolla Altis",     brand: "Toyota",  category: { name: "Sedan" }, price: 4500,  availability: "Available", imageUrl: "images/toyotocorolla.png" },
+  { id: "s2", name: "Civic RS",          brand: "Honda",   category: { name: "Sedan" }, price: 5200,  availability: "Available", imageUrl: "images/civicsrs.png" },
+  { id: "s3", name: "Vitz Hybrid",       brand: "Toyota",  category: { name: "Sedan" }, price: 3800,  availability: "Booked",    imageUrl: "images/vits.png" },
+  { id: "s4", name: "Sportage EX",       brand: "Kia",     category: { name: "SUV" },   price: 8200,  availability: "Available", imageUrl: "images/sportage.png" },
+  { id: "s5", name: "Fortuner Legend",   brand: "Toyota",  category: { name: "SUV" },   price: 12500, availability: "Booked",    imageUrl: "images/fortrunner.png" },
+  { id: "s6", name: "Duster Explore",    brand: "Renault", category: { name: "SUV" },   price: 7400,  availability: "Available", imageUrl: "images/duster.png" },
+  { id: "s7", name: "HiAce Super GL",    brand: "Toyota",  category: { name: "Van" },   price: 11000, availability: "Available", imageUrl: "images/hiace.png" },
+  { id: "s8", name: "Prado TX",          brand: "Toyota",  category: { name: "SUV" },   price: 15500, availability: "Available", imageUrl: "images/prado.png" },
+];
+
+let VEHICLES = [];
+let usingSampleVehicles = false;
+
+async function loadVehicles(){
+  try {
+    const res = await fetch(`${API_BASE}/vehicles`);
+    if(!res.ok) throw new Error("Failed to load vehicles");
+    VEHICLES = await res.json();
+    usingSampleVehicles = false;
+  } catch (err) {
+    console.error(err);
+    VEHICLES = SAMPLE_VEHICLES;
+    usingSampleVehicles = true;
+    showToast("Backend not reachable — showing sample vehicles for now.");
+  }
+  renderFleet();
+}
+
+const favourites = new Set();
+let currentFilter = "all";
+
+function money(n){
+  return "Rs. " + n.toLocaleString("en-LK");
+}
+
+function showToast(message){
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 2800);
+}
+
+function renderFleet(){
+  const grid = document.getElementById("fleetGrid");
+  const list = currentFilter === "all"
+    ? VEHICLES
+    : VEHICLES.filter(v => v.category && v.category.name.toLowerCase() === currentFilter);
+
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state">No vehicles match that filter right now — try another category.</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(v => {
+    const categoryName = v.category ? v.category.name : "—";
+    const categoryKey = v.category ? v.category.name.toLowerCase() : "";
+    return `
+    <article class="vehicle-card" data-id="${v.id}">
+      <div class="card-visual">
+        <span class="card-plate">${v.brand}</span>
+        <button class="card-fav ${favourites.has(v.id) ? "is-fav" : ""}" data-fav="${v.id}" aria-label="Save to favourites">♥</button>
+        <img
+          src="${v.imageUrl}"
+          alt="${v.name}"
+          class="card-photo"
+          data-vehicle-type="${categoryKey}"
+          onerror="handleVehicleImageError(this)"
+        >
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <div>
+            <span class="card-type">${categoryName}</span>
+            <h3>${v.name}</h3>
+          </div>
+          <span class="card-rating">${v.availability === "Available" ? "✓ Available" : "Booked"}</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">${money(v.price)}<br><small>per day</small></div>
+          <button class="btn btn-solid" data-book="${v.id}" ${v.availability !== "Available" ? "disabled" : ""}>${v.availability === "Available" ? "Book now" : "Unavailable"}</button>
+        </div>
+      </div>
+    </article>
+  `;
+  }).join("");
+}
+document.getElementById("filterTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab");
+  if(!btn) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("is-active"));
+  btn.classList.add("is-active");
+  currentFilter = btn.dataset.filter;
+  renderFleet();
+});
+
+document.getElementById("fleetGrid").addEventListener("click", (e) => {
+  const favBtn = e.target.closest("[data-fav]");
+  if(favBtn){
+    const id = Number(favBtn.dataset.fav);
+    if(favourites.has(id)){
+      favourites.delete(id);
+      favBtn.classList.remove("is-fav");
+      showToast("Removed from favourites");
+    } else {
+      favourites.add(id);
+      favBtn.classList.add("is-fav");
+      showToast("Saved to favourites");
+    }
+    return;
+  }
+
+  const bookBtn = e.target.closest("[data-book]");
+  if(bookBtn){
+    openBookingModal(Number(bookBtn.dataset.book));
+  }
+});
+
+const searchForm = document.getElementById("searchForm");
+const pickupDateInput = document.getElementById("pickupDate");
+const returnDateInput = document.getElementById("returnDate");
+
+(function setDefaultDates(){
+  const today = new Date();
+  const later = new Date();
+  later.setDate(today.getDate() + 2);
+  pickupDateInput.value = today.toISOString().slice(0,10);
+  pickupDateInput.min = today.toISOString().slice(0,10);
+  returnDateInput.value = later.toISOString().slice(0,10);
+  returnDateInput.min = today.toISOString().slice(0,10);
+})();
+
+pickupDateInput.addEventListener("change", () => {
+  returnDateInput.min = pickupDateInput.value;
+  if(returnDateInput.value < pickupDateInput.value){
+    returnDateInput.value = pickupDateInput.value;
+  }
+});
+
+searchForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const type = document.getElementById("vehicleType").value;
+  currentFilter = type;
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("is-active", t.dataset.filter === type);
+  });
+  renderFleet();
+  document.getElementById("fleet").scrollIntoView({ behavior: "smooth" });
+});
+
+const modalOverlay = document.getElementById("modalOverlay");
+const modalContent = document.getElementById("modalContent");
+
+function daysBetween(a, b){
+  const ms = new Date(b) - new Date(a);
+  return Math.max(1, Math.round(ms / (1000 * 60 * 60 * 24)));
+}
+
+function openBookingModal(id){
+  const v = VEHICLES.find(x => x.id === id);
+  if(!v) return;
+
+  const pickup = pickupDateInput.value;
+  const ret = returnDateInput.value;
+  const days = daysBetween(pickup, ret);
+  const total = days * v.price;
+
+  modalContent.innerHTML = `
+    <h3 id="modalTitle">${v.name}</h3>
+    <p class="modal-sub">${v.brand} · ${v.category ? v.category.name : ""}</p>
+
+    <form id="bookingForm">
+      <div class="modal-row">
+        <div class="field">
+          <label for="bkPickup">Pickup date</label>
+          <input type="date" id="bkPickup" value="${pickup}" min="${pickupDateInput.min}" required>
+        </div>
+        <div class="field">
+          <label for="bkReturn">Return date</label>
+          <input type="date" id="bkReturn" value="${ret}" min="${pickup}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="bkName">Full name</label>
+        <input type="text" id="bkName" placeholder="Your name" required>
+      </div>
+      <div class="field" style="margin-top:.9rem;">
+        <label for="bkPhone">Phone number</label>
+        <input type="tel" id="bkPhone" placeholder="07X XXX XXXX" required>
+      </div>
+
+      <div class="modal-summary" id="bkSummary">
+        <div class="modal-summary-row"><span>Daily rate</span><span>${money(v.price)}</span></div>
+        <div class="modal-summary-row"><span id="bkDaysLabel">${days} day${days > 1 ? "s" : ""}</span><span id="bkDaysCalc">${money(days * v.price)}</span></div>
+        <div class="modal-summary-row total"><span>Total due at pickup</span><span id="bkTotal">${money(total)}</span></div>
+      </div>
+
+      <button type="submit" class="btn btn-solid btn-block">Confirm booking</button>
+    </form>
+  `;
+
+  const bkPickup = document.getElementById("bkPickup");
+  const bkReturn = document.getElementById("bkReturn");
+
+  function recalc(){
+    bkReturn.min = bkPickup.value;
+    if(bkReturn.value < bkPickup.value){
+      bkReturn.value = bkPickup.value;
+    }
+    const d = daysBetween(bkPickup.value, bkReturn.value);
+    document.getElementById("bkDaysLabel").textContent = `${d} day${d > 1 ? "s" : ""}`;
+    document.getElementById("bkDaysCalc").textContent = money(d * v.price);
+    document.getElementById("bkTotal").textContent = money(d * v.price);
+  }
+  bkPickup.addEventListener("change", recalc);
+  bkReturn.addEventListener("change", recalc);
+
+  document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = daysBetween(bkPickup.value, bkReturn.value);
+    const name = document.getElementById("bkName").value.trim();
+    const phone = document.getElementById("bkPhone").value.trim();
+
+    try {
+      const res = await fetch(`${API_BASE}/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vehicleId: v.id,
+          customerName: name,
+          customerPhone: phone,
+          pickupDate: bkPickup.value,
+          returnDate: bkReturn.value,
+          totalPrice: d * v.price,
+        }),
+      });
+      if(!res.ok) throw new Error("Booking failed");
+
+      closeModal();
+      showToast(`Booking confirmed — ${v.name} reserved for you.`);
+    } catch (err) {
+      console.error(err);
+      showToast("Could not save your booking — is the backend running?");
+    }
+  });
+
+  modalOverlay.classList.add("is-open");
+}
+
+function closeModal(){
+  modalOverlay.classList.remove("is-open");
+  modalContent.innerHTML = "";
+}
+
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modalOverlay.addEventListener("click", (e) => {
+  if(e.target === modalOverlay) closeModal();
+});
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape" && modalOverlay.classList.contains("is-open")) closeModal();
+});
+
+function openSignInModal(){
+  modalContent.innerHTML = `
+    <h3 id="modalTitle">Create your account</h3>
+    <p class="modal-sub">Set a password so you can log back in any time.</p>
+
+    <form id="signInForm">
+      <div class="field">
+        <label for="siName">Full name</label>
+        <input type="text" id="siName" placeholder="Your name" required>
+      </div>
+      <div class="field" style="margin-top:.9rem;">
+        <label for="siPhone">Telephone number</label>
+        <input type="tel" id="siPhone" placeholder="07X XXX XXXX" required>
+      </div>
+      <div class="field" style="margin-top:.9rem;">
+        <label for="siId">ID number</label>
+        <input type="text" id="siId" placeholder="National ID / Passport no." required>
+      </div>
+      <div class="field" style="margin-top:.9rem;">
+        <label for="siPassword">Password</label>
+        <input type="password" id="siPassword" placeholder="Choose a password" required>
+      </div>
+
+      <button type="submit" class="btn btn-solid btn-block" style="margin-top:1.3rem;">Create account</button>
+    </form>
+  `;
+
+  document.getElementById("signInForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("siName").value.trim();
+    const phone = document.getElementById("siPhone").value.trim();
+    const idNumber = document.getElementById("siId").value.trim();
+    const password = document.getElementById("siPassword").value;
+
+    try {
+      const res = await fetch(`${API_BASE}/customers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, idNumber, password }),
+      });
+
+      if(res.status === 409){
+        showToast("An account with that phone number already exists — try logging in instead.");
+        return;
+      }
+      if(!res.ok) throw new Error("Signup failed");
+
+      const customer = await res.json();
+      closeModal();
+      sessionStorage.setItem("mm_customer_logged_in", JSON.stringify(customer));
+      showCustomerProfile(customer);
+      showToast(`Welcome, ${name || "there"} — your account is ready.`);
+    } catch (err) {
+      console.error(err);
+      showToast("Could not create your account — is the backend running?");
+    }
+  });
+
+  modalOverlay.classList.add("is-open");
+}
+
+document.getElementById("signInBtn").addEventListener("click", openSignInModal);
+
+const navToggle = document.getElementById("navToggle");
+const mainNav = document.getElementById("mainNav");
+navToggle.addEventListener("click", () => {
+  mainNav.classList.toggle("is-open");
+});
+mainNav.addEventListener("click", (e) => {
+  if(e.target.tagName === "A") mainNav.classList.remove("is-open");
+});
+
+loadVehicles();
+
+
+const publicSite = document.getElementById("publicSite");
+const loginView = document.getElementById("loginView");
+const adminDashboardView = document.getElementById("adminDashboardView");
+const customerProfileView = document.getElementById("customerProfileView");
+
+function showPublicSite(){
+  publicSite.style.display = "";
+  loginView.classList.remove("is-open");
+  adminDashboardView.classList.remove("is-open");
+  customerProfileView.classList.remove("is-open");
+}
+function showLoginView(){
+  publicSite.style.display = "none";
+  adminDashboardView.classList.remove("is-open");
+  customerProfileView.classList.remove("is-open");
+  loginView.classList.add("is-open");
+}
+async function showAdminDashboard(){
+  publicSite.style.display = "none";
+  loginView.classList.remove("is-open");
+  customerProfileView.classList.remove("is-open");
+  adminDashboardView.classList.add("is-open");
+  initAdminDashboard();
+}
+function showCustomerProfile(customer){
+  publicSite.style.display = "none";
+  loginView.classList.remove("is-open");
+  adminDashboardView.classList.remove("is-open");
+  customerProfileView.classList.add("is-open");
+  renderCustomerProfile(customer);
+}
+
+document.getElementById("loginNavBtn").addEventListener("click", () => {
+  if(sessionStorage.getItem("mm_admin_logged_in") === "true"){
+    showAdminDashboard();
+    return;
+  }
+  const savedCustomer = sessionStorage.getItem("mm_customer_logged_in");
+  if(savedCustomer){
+    showCustomerProfile(JSON.parse(savedCustomer));
+    return;
+  }
+  showLoginView();
+});
+document.getElementById("loginBackBtn").addEventListener("click", showPublicSite);
+
+const OFFLINE_ADMIN_USERNAME = "admin";
+const OFFLINE_ADMIN_PASSWORD = "milemark2026";
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPassword").value;
+  const errorMsg = document.getElementById("loginErrorMsg");
+
+  try {
+    const res = await fetch(`${API_BASE}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: user, password: pass }),
+    });
+
+    if(!res.ok){
+      errorMsg.classList.add("show");
+      return;
+    }
+
+    const data = await res.json();
+    errorMsg.classList.remove("show");
+
+    if(data.role === "admin"){
+      sessionStorage.setItem("mm_admin_logged_in", "true");
+      showAdminDashboard();
+    } else if(data.role === "customer"){
+      sessionStorage.setItem("mm_customer_logged_in", JSON.stringify(data.customer));
+      showCustomerProfile(data.customer);
+    }
+  } catch (err) {
+    console.error(err);
+
+    if(user === OFFLINE_ADMIN_USERNAME && pass === OFFLINE_ADMIN_PASSWORD){
+      sessionStorage.setItem("mm_admin_logged_in", "true");
+      errorMsg.classList.remove("show");
+      showToast("Backend not reachable — showing the admin dashboard in offline mode.");
+      showAdminDashboard();
+    } else {
+      showToast("Could not reach the server — is the backend running?");
+    }
+  }
+});
+
+["adminSidebarLogout", "adminTopbarLogout", "adminProfileLogout"].forEach(id => {
+  document.getElementById(id).addEventListener("click", (e) => {
+    e.preventDefault();
+    sessionStorage.removeItem("mm_admin_logged_in");
+    showPublicSite();
+  });
+});
+
+document.getElementById("customerLogoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("mm_customer_logged_in");
+  showPublicSite();
+});
+
+async function renderCustomerProfile(customer){
+  document.getElementById("customerWelcomeName").textContent = `, ${customer.name}`;
+
+  document.getElementById("customerStatGrid").innerHTML = `
+    <div class="admin-stat-card"><div class="admin-stat-num">—</div><div class="admin-stat-label">Active bookings</div></div>
+    <div class="admin-stat-card"><div class="admin-stat-num">—</div><div class="admin-stat-label">Past trips</div></div>
+    <div class="admin-stat-card"><div class="admin-stat-num">—</div><div class="admin-stat-label">Total spent</div></div>
+  `;
+
+  document.getElementById("customerDetailsBody").innerHTML = `
+    <tr><td style="width:160px; color:var(--muted);">Full name</td><td>${customer.name}</td></tr>
+    <tr><td style="color:var(--muted);">Phone number</td><td>${customer.phone}</td></tr>
+    <tr><td style="color:var(--muted);">ID number</td><td>${customer.idNumber}</td></tr>
+  `;
+
+  await loadCustomerBookings(customer.phone);
+}
+
+async function loadCustomerBookings(phone){
+  let bookings = [];
+
+  try {
+    const res = await fetch(`${API_BASE}/bookings/customer/${encodeURIComponent(phone)}`);
+    if(!res.ok) throw new Error("Could not load bookings");
+    bookings = await res.json();
+  } catch (err) {
+    console.error(err);
+    showToast("Could not load your bookings — is the backend running?");
+  }
+
+  renderBookingsTable(bookings);
+}
+
+function renderBookingsTable(bookings){
+  const tableBody = document.getElementById("customerBookingsBody");
+  const today = new Date().toISOString().slice(0, 10);
+  const activeCount = bookings.filter(b => b.returnDate >= today).length;
+  const pastCount = bookings.filter(b => b.returnDate < today).length;
+  const totalSpent = bookings.reduce((sum, b) => sum + b.totalPrice, 0);
+
+  document.getElementById("customerStatGrid").innerHTML = `
+    <div class="admin-stat-card"><div class="admin-stat-num">${activeCount}</div><div class="admin-stat-label">Active bookings</div></div>
+    <div class="admin-stat-card"><div class="admin-stat-num">${pastCount}</div><div class="admin-stat-label">Past trips</div></div>
+    <div class="admin-stat-card"><div class="admin-stat-num">${money(totalSpent)}</div><div class="admin-stat-label">Total spent</div></div>
+  `;
+
+  tableBody.innerHTML = bookings.map(b => `
+    <tr>
+      <td>${b.vehicle ? b.vehicle.name : "—"}</td>
+      <td class="admin-plate">${b.vehicle ? b.vehicle.plate : "—"}</td>
+      <td>${b.pickupDate}</td>
+      <td>${b.returnDate}</td>
+      <td>${money(b.totalPrice)}</td>
+      <td>${b.returnDate >= today ? "Upcoming" : "Completed"}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No bookings yet — go grab a plate!</td></tr>`;
+}
+
+function showDemoCustomerProfile(){
+  const demoCustomer = { name: "Nadeesha Perera", phone: "0771234567", idNumber: "200012345678" };
+  const demoBookings = [
+    { vehicle: { name: "Corolla Altis", plate: "MM-1042" }, pickupDate: "2026-07-22", returnDate: "2026-07-25", totalPrice: 13500 },
+    { vehicle: { name: "Sportage EX", plate: "MM-2210" }, pickupDate: "2026-06-10", returnDate: "2026-06-12", totalPrice: 16400 },
+    { vehicle: { name: "Activa Glam", plate: "MM-4109" }, pickupDate: "2026-05-01", returnDate: "2026-05-02", totalPrice: 1000 },
+  ];
+
+  publicSite.style.display = "none";
+  loginView.classList.remove("is-open");
+  adminDashboardView.classList.remove("is-open");
+  customerProfileView.classList.add("is-open");
+
+  document.getElementById("customerWelcomeName").textContent = `, ${demoCustomer.name} (sample data)`;
+  document.getElementById("customerDetailsBody").innerHTML = `
+    <tr><td style="width:160px; color:var(--muted);">Full name</td><td>${demoCustomer.name}</td></tr>
+    <tr><td style="color:var(--muted);">Phone number</td><td>${demoCustomer.phone}</td></tr>
+    <tr><td style="color:var(--muted);">ID number</td><td>${demoCustomer.idNumber}</td></tr>
+  `;
+
+  renderBookingsTable(demoBookings);
+}
+
+document.getElementById("previewDemoBtn").addEventListener("click", showDemoCustomerProfile);
+
+
+function escAdmin(str){ return String(str ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function starHtmlAdmin(rating){
+  let out = "";
+  for(let i = 1; i <= 5; i++) out += `<i class="fa-${i <= rating ? "solid" : "regular"} fa-star"></i>`;
+  return `<span class="admin-star-rating">${out}</span>`;
+}
+function avatarFallback(name){ return `https://ui-avatars.com/api/?background=eaf1ff&color=2f6fed&name=${encodeURIComponent(name || "?")}`; }
+function thumbFallback(name){ return `https://placehold.co/100x64/e3e8ef/6b7488?text=${encodeURIComponent(name || "Vehicle")}`; }
+
+const ADMIN_STATUS_BADGE = {
+  Active: "green", Inactive: "gray",
+  Available: "green", Booked: "red",
+  Confirmed: "blue", Pending: "amber", Completed: "green", Cancelled: "red",
+  Paid: "green", Failed: "red",
+  New: "blue", Replied: "amber", Closed: "gray",
+  Admin: "purple", Customer: "blue",
+};
+function badgeAdmin(text){
+  const cls = ADMIN_STATUS_BADGE[text] || "gray";
+  return `<span class="admin-badge-pill admin-badge-${cls}">${escAdmin(text)}</span>`;
+}
+
+const ADMIN_MODULES = {
+  users: {
+    endpoint: "/users",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.fullName, it.email, it.phone, it.role, it.status].join(" "),
+    row: it => `
+      <td class="admin-cell-muted">${it.id}</td>
+      <td><img class="admin-table-avatar" src="${it.avatarUrl || avatarFallback(it.fullName)}" alt=""></td>
+      <td class="admin-cell-strong">${escAdmin(it.fullName)}</td>
+      <td>${escAdmin(it.email)}</td>
+      <td>${escAdmin(it.phone)}</td>
+      <td>${badgeAdmin(it.role)}</td>
+      <td>${badgeAdmin(it.status)}</td>
+    `,
+    fields: [
+      { key: "fullName", label: "Full name", type: "text", required: true },
+      { key: "email", label: "Email", type: "email", required: true },
+      { key: "phone", label: "Phone", type: "text", required: true },
+      { key: "role", label: "Role", type: "select", options: ["Customer", "Admin"] },
+      { key: "status", label: "Status", type: "select", options: ["Active", "Inactive"] },
+      { key: "password", label: "Password (leave blank to keep unchanged)", type: "text" },
+    ],
+    toPayload: v => ({ fullName: v.fullName, email: v.email, phone: v.phone, role: v.role, status: v.status, password: v.password || null }),
+  },
+
+  categories: {
+    endpoint: "/categories",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.name, it.description].join(" "),
+    row: it => `
+      <td class="admin-cell-muted">${it.id}</td>
+      <td class="admin-cell-strong">${escAdmin(it.name)}</td>
+      <td class="admin-cell-wrap">${escAdmin(it.description)}</td>
+      <td>${it.vehicleCount}</td>
+    `,
+    fields: [
+      { key: "name", label: "Category name", type: "text", required: true },
+      { key: "description", label: "Description", type: "textarea" },
+    ],
+    toPayload: v => ({ name: v.name, description: v.description }),
+  },
+
+  vehicles: {
+    endpoint: "/vehicles",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.name, it.brand, it.category?.name, it.availability].join(" "),
+    row: it => `
+      <td><img class="admin-table-thumb" src="${it.imageUrl || thumbFallback(it.name)}" alt=""></td>
+      <td class="admin-cell-strong">${escAdmin(it.name)}</td>
+      <td>${escAdmin(it.brand)}</td>
+      <td>${escAdmin(it.category ? it.category.name : "—")}</td>
+      <td>${money(it.price)}</td>
+      <td>${badgeAdmin(it.availability)}</td>
+    `,
+    fields: [
+      { key: "name", label: "Vehicle name", type: "text", required: true },
+      { key: "brand", label: "Brand", type: "text", required: true },
+      { key: "categoryId", label: "Category", type: "select-remote", endpoint: "/categories", valueKey: "id", labelKey: "name", required: true },
+      { key: "price", label: "Price per day (Rs.)", type: "number", required: true },
+      { key: "availability", label: "Availability", type: "select", options: ["Available", "Booked"] },
+      { key: "imageUrl", label: "Image URL (optional)", type: "text" },
+    ],
+    toPayload: v => ({ name: v.name, brand: v.brand, categoryId: Number(v.categoryId), price: Number(v.price), availability: v.availability, imageUrl: v.imageUrl || null }),
+    valueFor: (item, key) => key === "categoryId" ? item.category?.id : item[key],
+  },
+
+  bookings: {
+    endpoint: "/bookings",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.user?.fullName, it.vehicle?.name, it.status].join(" "),
+    row: it => `
+      <td class="admin-cell-muted">${it.id}</td>
+      <td class="admin-cell-strong">${escAdmin(it.user ? it.user.fullName : "—")}</td>
+      <td>${escAdmin(it.vehicle ? it.vehicle.name : "—")}</td>
+      <td>${it.pickupDate}</td>
+      <td>${it.returnDate}</td>
+      <td>${badgeAdmin(it.status)}</td>
+    `,
+    fields: [
+      { key: "userId", label: "Customer", type: "select-remote", endpoint: "/users", valueKey: "id", labelKey: "fullName", required: true },
+      { key: "vehicleId", label: "Vehicle", type: "select-remote", endpoint: "/vehicles", valueKey: "id", labelKey: "name", required: true },
+      { key: "pickupDate", label: "Pickup date", type: "date", required: true },
+      { key: "returnDate", label: "Return date", type: "date", required: true },
+      { key: "status", label: "Status", type: "select", options: ["Pending", "Confirmed", "Completed", "Cancelled"] },
+    ],
+    toPayload: v => ({ userId: Number(v.userId), vehicleId: Number(v.vehicleId), pickupDate: v.pickupDate, returnDate: v.returnDate, status: v.status }),
+    valueFor: (item, key) => key === "userId" ? item.user?.id : key === "vehicleId" ? item.vehicle?.id : item[key],
+  },
+
+  payments: {
+    endpoint: "/payments",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.booking?.user?.fullName, it.method, it.status, it.paidOn].join(" "),
+    row: it => `
+      <td class="admin-cell-muted">${it.id}</td>
+      <td class="admin-cell-strong">${escAdmin(it.booking && it.booking.user ? it.booking.user.fullName : "—")}</td>
+      <td>${money(it.amount)}</td>
+      <td>${escAdmin(it.method)}</td>
+      <td>${badgeAdmin(it.status)}</td>
+      <td>${it.paidOn}</td>
+    `,
+    fields: [
+      { key: "bookingId", label: "Booking", type: "select-remote", endpoint: "/bookings", valueKey: "id",
+        labelFn: b => `#${b.id} — ${b.user ? b.user.fullName : "?"} — ${b.vehicle ? b.vehicle.name : "?"}`, required: true },
+      { key: "amount", label: "Amount (Rs.)", type: "number", required: true },
+      { key: "method", label: "Payment method", type: "select", options: ["Card", "Cash", "Bank Transfer"] },
+      { key: "status", label: "Status", type: "select", options: ["Paid", "Pending", "Failed"] },
+      { key: "paidOn", label: "Date", type: "date", required: true },
+    ],
+    toPayload: v => ({ bookingId: Number(v.bookingId), amount: Number(v.amount), method: v.method, status: v.status, paidOn: v.paidOn }),
+    valueFor: (item, key) => key === "bookingId" ? item.booking?.id : item[key],
+  },
+
+  reviews: {
+    endpoint: "/reviews",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.user?.fullName, it.vehicle?.name, it.review].join(" "),
+    row: it => `
+      <td class="admin-cell-muted">${it.id}</td>
+      <td class="admin-cell-strong">${escAdmin(it.user ? it.user.fullName : "—")}</td>
+      <td>${escAdmin(it.vehicle ? it.vehicle.name : "—")}</td>
+      <td>${starHtmlAdmin(it.rating)}</td>
+      <td class="admin-cell-wrap">${escAdmin(it.review)}</td>
+      <td>${it.createdAt}</td>
+    `,
+    fields: [
+      { key: "userId", label: "Customer", type: "select-remote", endpoint: "/users", valueKey: "id", labelKey: "fullName", required: true },
+      { key: "vehicleId", label: "Vehicle", type: "select-remote", endpoint: "/vehicles", valueKey: "id", labelKey: "name", required: true },
+      { key: "rating", label: "Rating (1–5)", type: "number", required: true },
+      { key: "review", label: "Review", type: "textarea", required: true },
+      { key: "createdAt", label: "Date", type: "date", required: true },
+    ],
+    toPayload: v => ({ userId: Number(v.userId), vehicleId: Number(v.vehicleId), rating: Number(v.rating), review: v.review, createdAt: v.createdAt }),
+    valueFor: (item, key) => key === "userId" ? item.user?.id : key === "vehicleId" ? item.vehicle?.id : item[key],
+  },
+
+  contacts: {
+    endpoint: "/contacts",
+    pageSize: 5,
+    data: [],
+    searchable: it => [it.id, it.name, it.email, it.subject, it.message, it.status].join(" "),
+    row: it => `
+      <td class="admin-cell-muted">${it.id}</td>
+      <td class="admin-cell-strong">${escAdmin(it.name)}</td>
+      <td>${escAdmin(it.email)}</td>
+      <td>${escAdmin(it.subject)}</td>
+      <td class="admin-cell-wrap">${escAdmin(it.message)}</td>
+      <td>${badgeAdmin(it.status)}</td>
+    `,
+    fields: [
+      { key: "name", label: "Customer name", type: "text", required: true },
+      { key: "email", label: "Email", type: "email", required: true },
+      { key: "subject", label: "Subject", type: "text", required: true },
+      { key: "message", label: "Message", type: "textarea", required: true },
+      { key: "status", label: "Status", type: "select", options: ["New", "Replied", "Closed"] },
+    ],
+    toPayload: v => ({ name: v.name, email: v.email, subject: v.subject, message: v.message, status: v.status }),
+  },
+};
+
+const adminState = {};
+Object.keys(ADMIN_MODULES).forEach(key => { adminState[key] = { page: 1, search: "" }; });
+
+// fetching
+async function fetchAdminModule(moduleKey){
+  const mod = ADMIN_MODULES[moduleKey];
+  try {
+    const res = await fetch(`${API_BASE}${mod.endpoint}`);
+    if(!res.ok) throw new Error(`Failed to load ${moduleKey}`);
+    mod.data = await res.json();
+  } catch (err) {
+    console.error(err);
+    adminShowAlert("error", `Could not load ${moduleKey} — is the backend running?`);
+    mod.data = [];
+  }
+}
+
+// table rendering
+function getAdminFiltered(moduleKey){
+  const mod = ADMIN_MODULES[moduleKey];
+  const term = adminState[moduleKey].search.trim().toLowerCase();
+  if(!term) return mod.data;
+  return mod.data.filter(it => mod.searchable(it).toLowerCase().includes(term));
+}
+
+function renderAdminModule(moduleKey){
+  const mod = ADMIN_MODULES[moduleKey];
+  const tbody = document.querySelector(`[data-admin-table-body="${moduleKey}"]`);
+  if(!tbody) return;
+
+  const filtered = getAdminFiltered(moduleKey);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / mod.pageSize));
+  adminState[moduleKey].page = Math.min(adminState[moduleKey].page, totalPages);
+  const page = adminState[moduleKey].page;
+  const start = (page - 1) * mod.pageSize;
+  const pageItems = filtered.slice(start, start + mod.pageSize);
+
+  const colCount = document.querySelector(`#adm-page-${moduleKey} thead tr`).children.length;
+
+  tbody.innerHTML = pageItems.length
+    ? pageItems.map(it => `
+        <tr>
+          ${mod.row(it)}
+          <td>
+            <div class="admin-row-actions">
+              <button type="button" class="admin-row-action-btn view" data-admin-view="${moduleKey}" data-id="${it.id}" aria-label="View"><i class="fa-solid fa-eye"></i></button>
+              <button type="button" class="admin-row-action-btn edit" data-admin-edit="${moduleKey}" data-id="${it.id}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="admin-row-action-btn delete" data-admin-delete="${moduleKey}" data-id="${it.id}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join("")
+    : `<tr class="admin-empty-row"><td colspan="${colCount}"><i class="fa-solid fa-inbox mb-2 d-block" style="font-size:1.4rem;"></i>No records match your search.</td></tr>`;
+
+  renderAdminPagination(moduleKey, filtered.length, totalPages, page);
+}
+
+function renderAdminPagination(moduleKey, totalItems, totalPages, currentPage){
+  const el = document.querySelector(`[data-admin-pagination="${moduleKey}"]`);
+  if(!el) return;
+  const mod = ADMIN_MODULES[moduleKey];
+  const start = totalItems === 0 ? 0 : (currentPage - 1) * mod.pageSize + 1;
+  const end = Math.min(currentPage * mod.pageSize, totalItems);
+
+  let pageButtons = "";
+  for(let p = 1; p <= totalPages; p++){
+    pageButtons += `<button type="button" class="admin-page-btn ${p === currentPage ? "active" : ""}" data-admin-page-btn="${moduleKey}" data-page-num="${p}">${p}</button>`;
+  }
+
+  el.innerHTML = `
+    <span class="admin-pagination-info">Showing ${start}–${end} of ${totalItems}</span>
+    <div class="admin-pagination-controls">
+      <button type="button" class="admin-page-btn" data-admin-page-prev="${moduleKey}" ${currentPage === 1 ? "disabled" : ""} aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></button>
+      ${pageButtons}
+      <button type="button" class="admin-page-btn" data-admin-page-next="${moduleKey}" ${currentPage === totalPages ? "disabled" : ""} aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+  `;
+}
+
+async function renderAllAdminModules(){
+  await Promise.all(Object.keys(ADMIN_MODULES).map(fetchAdminModule));
+  Object.keys(ADMIN_MODULES).forEach(renderAdminModule);
+}
+
+async function renderAdminSummary(){
+  let summary = { totalUsers: 0, totalVehicles: 0, totalBookings: 0, totalPayments: 0, totalRevenue: 0, pendingBookings: 0 };
+  try {
+    const res = await fetch(`${API_BASE}/dashboard/summary`);
+    if(!res.ok) throw new Error("Failed to load summary");
+    summary = await res.json();
+  } catch (err) {
+    console.error(err);
+    adminShowAlert("error", "Could not load dashboard summary — is the backend running?");
+  }
+
+  const cards = [
+    { label: "Total users", num: summary.totalUsers, icon: "fa-users", color: "blue" },
+    { label: "Total vehicles", num: summary.totalVehicles, icon: "fa-car", color: "purple" },
+    { label: "Total bookings", num: summary.totalBookings, icon: "fa-calendar-check", color: "teal" },
+    { label: "Total payments", num: summary.totalPayments, icon: "fa-credit-card", color: "amber" },
+    { label: "Total revenue", num: money(summary.totalRevenue), icon: "fa-sack-dollar", color: "green" },
+    { label: "Pending bookings", num: summary.pendingBookings, icon: "fa-hourglass-half", color: "red" },
+  ];
+
+  document.getElementById("adminSummaryGrid").innerHTML = cards.map(c => `
+    <div class="admin-summary-card">
+      <div class="admin-summary-icon admin-icon-${c.color}"><i class="fa-solid ${c.icon}"></i></div>
+      <div class="admin-summary-text">
+        <span class="admin-summary-num">${c.num}</span>
+        <span class="admin-summary-label">${c.label}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function renderAdminRecentBookings(){
+  const tbody = document.querySelector("#adminRecentBookingsTable tbody");
+  try {
+    const res = await fetch(`${API_BASE}/bookings/recent`);
+    if(!res.ok) throw new Error("Failed to load recent bookings");
+    const bookings = await res.json();
+    tbody.innerHTML = bookings.map(b => `
+      <tr>
+        <td class="admin-cell-muted">${b.id}</td>
+        <td class="admin-cell-strong">${escAdmin(b.user ? b.user.fullName : "—")}</td>
+        <td>${escAdmin(b.vehicle ? b.vehicle.name : "—")}</td>
+        <td>${badgeAdmin(b.status)}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No bookings yet.</td></tr>`;
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Could not load bookings.</td></tr>`;
+  }
+}
+
+async function renderAdminLatestReviews(){
+  const list = document.getElementById("adminLatestReviewsList");
+  try {
+    const res = await fetch(`${API_BASE}/reviews/recent`);
+    if(!res.ok) throw new Error("Failed to load recent reviews");
+    const reviews = await res.json();
+    list.innerHTML = reviews.map(r => `
+      <div class="admin-review-item">
+        <img src="${avatarFallback(r.user ? r.user.fullName : "?")}" alt="">
+        <div>
+          <div class="admin-review-item-name">${escAdmin(r.user ? r.user.fullName : "—")}</div>
+          <div class="admin-review-item-vehicle">${escAdmin(r.vehicle ? r.vehicle.name : "—")} · ${starHtmlAdmin(r.rating)}</div>
+          <div class="admin-review-item-text">${escAdmin(r.review)}</div>
+        </div>
+      </div>
+    `).join("") || `<p style="padding:1rem 1.4rem; color:var(--muted);">No reviews yet.</p>`;
+  } catch (err) {
+    console.error(err);
+    list.innerHTML = `<p style="padding:1rem 1.4rem; color:var(--muted);">Could not load reviews.</p>`;
+  }
+}
+
+let adminFormModal, adminViewModalInst, adminDeleteModalInst;
+let adminFormContext = { moduleKey: null, editingId: null };
+let adminPendingDelete = null;
+
+async function adminFieldInputHtml(field, value){
+  if(field.type === "select"){
+    const options = typeof field.options === "function" ? field.options() : field.options;
+    return `<select id="admin-field-${field.key}" ${field.required ? "required" : ""}>
+      ${options.map(o => `<option value="${escAdmin(o)}" ${o === value ? "selected" : ""}>${escAdmin(o)}</option>`).join("")}
+    </select>`;
+  }
+  if(field.type === "select-remote"){
+    let options = [];
+    try {
+      const res = await fetch(`${API_BASE}${field.endpoint}`);
+      options = res.ok ? await res.json() : [];
+    } catch (err) { console.error(err); }
+
+    const optionHtml = options.map(o => {
+      const val = o[field.valueKey];
+      const label = field.labelFn ? field.labelFn(o) : o[field.labelKey];
+      return `<option value="${val}" ${String(val) === String(value) ? "selected" : ""}>${escAdmin(label)}</option>`;
+    }).join("");
+    return `<select id="admin-field-${field.key}" ${field.required ? "required" : ""}>
+      <option value="">Select…</option>${optionHtml}
+    </select>`;
+  }
+  if(field.type === "textarea"){
+    return `<textarea id="admin-field-${field.key}" rows="3" ${field.required ? "required" : ""}>${escAdmin(value)}</textarea>`;
+  }
+  return `<input type="${field.type}" id="admin-field-${field.key}" value="${escAdmin(value)}" ${field.required ? "required" : ""}>`;
+}
+
+async function openAdminFormModal(moduleKey, editingId){
+  const mod = ADMIN_MODULES[moduleKey];
+  const item = editingId ? mod.data.find(it => String(it.id) === String(editingId)) : null;
+  adminFormContext = { moduleKey, editingId };
+
+  document.getElementById("adminFormModalTitle").textContent = editingId ? "Edit item" : "Add new item";
+  document.getElementById("adminFormModalBody").innerHTML = `<div class="text-center py-3"><i class="fa-solid fa-spinner fa-spin"></i></div>`;
+  adminFormModal.show();
+
+  const fieldsHtml = await Promise.all(mod.fields.map(async f => {
+    const rawValue = item ? (mod.valueFor ? mod.valueFor(item, f.key) : item[f.key]) : "";
+    const inputHtml = await adminFieldInputHtml(f, rawValue ?? "");
+    return `
+      <div class="admin-form-field">
+        <label for="admin-field-${f.key}">${escAdmin(f.label)}</label>
+        ${inputHtml}
+      </div>
+    `;
+  }));
+
+  document.getElementById("adminFormModalBody").innerHTML = fieldsHtml.join("");
+}
+
+function adminShowAlert(type, message){
+  const zone = document.getElementById("adminAlertZone");
+  const el = document.createElement("div");
+  el.className = `admin-toast-alert ${type}`;
+  el.innerHTML = `<i class="fa-solid ${type === "success" ? "fa-circle-check" : "fa-circle-exclamation"}"></i><span>${escAdmin(message)}</span>`;
+  zone.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function goToAdminPage(pageKey){
+  document.querySelectorAll(".admin-page-section").forEach(s => s.classList.toggle("active", s.id === `adm-page-${pageKey}`));
+  document.querySelectorAll(".admin-nav-link[data-admin-page]").forEach(l => l.classList.toggle("active", l.dataset.adminPage === `adm-${pageKey}`));
+  document.getElementById("adminSidebar").classList.remove("is-open");
+  document.getElementById("adminSidebarBackdrop").classList.remove("is-open");
+}
+
+let adminDashboardInitialized = false;
+
+async function initAdminDashboard(){
+  await renderAdminSummary();
+  await renderAdminRecentBookings();
+  await renderAdminLatestReviews();
+  await renderAllAdminModules();
+
+  if(adminDashboardInitialized) return;
+  adminDashboardInitialized = true;
+
+  adminFormModal = new bootstrap.Modal(document.getElementById("adminFormModal"));
+  adminViewModalInst = new bootstrap.Modal(document.getElementById("adminViewModal"));
+  adminDeleteModalInst = new bootstrap.Modal(document.getElementById("adminDeleteModal"));
+
+  document.addEventListener("input", (e) => {
+    const key = e.target.dataset.adminSearch;
+    if(key){
+      adminState[key].search = e.target.value;
+      adminState[key].page = 1;
+      renderAdminModule(key);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const prevKey = e.target.closest("[data-admin-page-prev]")?.dataset.adminPagePrev;
+    if(prevKey){ adminState[prevKey].page = Math.max(1, adminState[prevKey].page - 1); renderAdminModule(prevKey); return; }
+
+    const nextKey = e.target.closest("[data-admin-page-next]")?.dataset.adminPageNext;
+    if(nextKey){ adminState[nextKey].page += 1; renderAdminModule(nextKey); return; }
+
+    const pageBtn = e.target.closest("[data-admin-page-btn]");
+    if(pageBtn){
+      const key = pageBtn.dataset.adminPageBtn;
+      adminState[key].page = Number(pageBtn.dataset.pageNum);
+      renderAdminModule(key);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const addKey = e.target.closest("[data-admin-add]")?.dataset.adminAdd;
+    if(addKey){ openAdminFormModal(addKey, null); return; }
+
+    const editBtn = e.target.closest("[data-admin-edit]");
+    if(editBtn){ openAdminFormModal(editBtn.dataset.adminEdit, editBtn.dataset.id); return; }
+  });
+
+  document.getElementById("adminFormModalForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { moduleKey, editingId } = adminFormContext;
+    const mod = ADMIN_MODULES[moduleKey];
+
+    const values = {};
+    mod.fields.forEach(f => {
+      const input = document.getElementById(`admin-field-${f.key}`);
+      values[f.key] = input.value;
+    });
+    const payload = mod.toPayload(values);
+
+    try {
+      const url = editingId ? `${API_BASE}${mod.endpoint}/${editingId}` : `${API_BASE}${mod.endpoint}`;
+      const method = editingId ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if(!res.ok){
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || "Request failed");
+      }
+
+      adminFormModal.hide();
+      adminShowAlert("success", editingId ? "Item updated successfully." : "Item added successfully.");
+
+      await fetchAdminModule(moduleKey);
+      adminState[moduleKey].page = 1;
+      renderAdminModule(moduleKey);
+      if(["vehicles", "users", "bookings", "payments"].includes(moduleKey)) renderAdminSummary();
+      if(moduleKey === "bookings") renderAdminRecentBookings();
+      if(moduleKey === "reviews") renderAdminLatestReviews();
+    } catch (err) {
+      console.error(err);
+      adminShowAlert("error", err.message || "Could not save — is the backend running?");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const viewBtn = e.target.closest("[data-admin-view]");
+    if(!viewBtn) return;
+    const moduleKey = viewBtn.dataset.adminView;
+    const mod = ADMIN_MODULES[moduleKey];
+    const item = mod.data.find(it => String(it.id) === String(viewBtn.dataset.id));
+    if(!item) return;
+
+    const temp = document.createElement("table");
+    temp.innerHTML = `<tr>${mod.row(item)}</tr>`;
+    const cells = Array.from(temp.querySelectorAll("td"));
+    const headers = Array.from(document.querySelectorAll(`#adm-page-${moduleKey} thead th`)).slice(0, cells.length).map(th => th.textContent);
+
+    document.getElementById("adminViewModalBody").innerHTML = `<div class="admin-view-row"><span>ID</span><span>${item.id}</span></div>` +
+      cells.map((td, i) => `<div class="admin-view-row"><span>${escAdmin(headers[i] || "")}</span><span>${td.textContent.trim()}</span></div>`).join("");
+
+    adminViewModalInst.show();
+  });
+
+  document.addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-admin-delete]");
+    if(!delBtn) return;
+    adminPendingDelete = { moduleKey: delBtn.dataset.adminDelete, id: delBtn.dataset.id };
+    adminDeleteModalInst.show();
+  });
+
+  document.getElementById("adminConfirmDeleteBtn").addEventListener("click", async () => {
+    if(!adminPendingDelete) return;
+    const { moduleKey, id } = adminPendingDelete;
+    const mod = ADMIN_MODULES[moduleKey];
+
+    try {
+      const res = await fetch(`${API_BASE}${mod.endpoint}/${id}`, { method: "DELETE" });
+      if(!res.ok) throw new Error("Could not delete");
+
+      adminDeleteModalInst.hide();
+      adminShowAlert("error", `Item was deleted.`);
+
+      await fetchAdminModule(moduleKey);
+      renderAdminModule(moduleKey);
+      if(["vehicles", "users", "bookings", "payments"].includes(moduleKey)) renderAdminSummary();
+      if(moduleKey === "bookings") renderAdminRecentBookings();
+      if(moduleKey === "reviews") renderAdminLatestReviews();
+    } catch (err) {
+      console.error(err);
+      adminDeleteModalInst.hide();
+      adminShowAlert("error", "Could not delete — it may be referenced by other records (e.g. a category still used by vehicles).");
+    }
+    adminPendingDelete = null;
+  });
+
+  document.querySelectorAll(".admin-nav-link[data-admin-page]").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToAdminPage(link.dataset.adminPage.replace("adm-", ""));
+    });
+  });
+  document.querySelectorAll("[data-admin-page-link]").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToAdminPage(link.dataset.adminPageLink.replace("adm-", ""));
+    });
+  });
+
+  document.getElementById("adminSidebarToggle").addEventListener("click", () => {
+    document.getElementById("adminSidebar").classList.add("is-open");
+    document.getElementById("adminSidebarBackdrop").classList.add("is-open");
+  });
+  document.getElementById("adminSidebarBackdrop").addEventListener("click", () => {
+    document.getElementById("adminSidebar").classList.remove("is-open");
+    document.getElementById("adminSidebarBackdrop").classList.remove("is-open");
+  });
+
+  document.getElementById("adminGlobalSearch").addEventListener("input", (e) => {
+    const activeSection = document.querySelector(".admin-page-section.active");
+    const moduleKey = activeSection?.dataset.adminModule;
+    if(!moduleKey) return;
+    adminState[moduleKey].search = e.target.value;
+    adminState[moduleKey].page = 1;
+    renderAdminModule(moduleKey);
+    const ownSearchInput = document.querySelector(`[data-admin-search="${moduleKey}"]`);
+    if(ownSearchInput) ownSearchInput.value = e.target.value;
+  });
+}
+
+
+
+</script>
+</body>
+</html>
